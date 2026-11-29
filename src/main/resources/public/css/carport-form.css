@@ -1,0 +1,75 @@
+.configurator {
+    display: flex;
+    gap: 40px;
+    align-items: flex-start;
+}
+
+.configurator-text,
+.configurator-image {
+    flex: 1;
+}
+
+.configurator h1 {
+    margin: 0 0 12px;
+    font-size: 28px;
+    color: var(--fog-blue);
+}
+
+.configurator p {
+    margin: 0 0 20px;
+    font-size: 15px;
+    color: var(--text-muted);
+}
+
+.configurator-text,
+.configurator-drawing {
+    flex: 1;
+    min-width: 0;
+}
+
+.configurator-drawing {
+    width: 100%;
+    max-width: 460px;
+}
+
+.form-row {
+    display: flex;
+    gap: 20px;
+    max-width: 500px;
+}
+
+.form-field {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.form-field label {
+    font-size: 14px;
+    color: var(--text-muted);
+}
+
+.form-field select {
+    padding: 12px;
+    font-size: 15px;
+    border: 1px solid #B4B2A9;
+    border-radius: 4px;
+    background: white;
+}
+
+.carport-form .button {
+    margin-top: 24px;
+}
+
+.error-message {
+    color: #B3261E;
+    font-weight: 600;
+}
+
+@media (max-width: 600px) {
+    .configurator,
+    .form-row {
+        flex-direction: column;
+    }
+}

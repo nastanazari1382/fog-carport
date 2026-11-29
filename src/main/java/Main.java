@@ -1,5 +1,6 @@
 
 import configuration.ThymeleafConfig;
+import controllers.CarportController;
 import controllers.MainController;
 import io.javalin.Javalin;
 import io.javalin.rendering.template.JavalinThymeleaf;
@@ -20,5 +21,6 @@ public class Main {
         }).start(7070);
 
         new MainController(connectionPool).addRoutes(app);
+        new CarportController(connectionPool).addRoutes(app);
     }
 }
