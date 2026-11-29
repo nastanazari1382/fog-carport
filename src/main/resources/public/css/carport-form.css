@@ -67,9 +67,26 @@
     font-weight: 600;
 }
 
+.overview {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: 10px;
+    margin: 0 0 28px;
+    max-width: 500px;
+}
+
+.overview dt {
+    color: var(--text-muted);
+}
+
+.overview dd {
+    margin: 0;
+    font-weight: 600;
+}
 @media (max-width: 600px) {
     .configurator,
     .form-row {
         flex-direction: column;
     }
 }
+

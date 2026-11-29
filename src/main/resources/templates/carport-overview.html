@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="da" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Din carport · Fog</title>
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/fragments.css">
+    <link rel="stylesheet" href="/css/carport-form.css">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<main>
+    <section class="configurator">
+        <div class="configurator-text">
+            <h1>Din carport</h1>
+            <p>Her er de mål, du har valgt. Ser de rigtige ud, kan du sende en forespørgsel.</p>
+
+            <dl class="overview">
+                <dt>Tag</dt>
+                <dd>Fladt tag</dd>
+
+                <dt>Bredde</dt>
+                <dd th:text="${carport.width} + ' cm'">300 cm</dd>
+
+                <dt>Længde</dt>
+                <dd th:text="${carport.length} + ' cm'">480 cm</dd>
+            </dl>
+
+            <div class="buttons">
+                <a href="/request-form" class="button button-primary">Send forespørgsel</a>
+                <a href="/carport" class="button button-secondary">Ret mål</a>
+            </div>
+        </div>
+    </section>
+</main>
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>
