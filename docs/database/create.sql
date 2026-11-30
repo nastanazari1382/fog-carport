@@ -109,4 +109,29 @@ ALTER TABLE IF EXISTS public.users
     ON UPDATE NO ACTION
     ON DELETE NO ACTION;
 
+-- CHECK constraints (not included by the pgAdmin ERD tool, added by hand)
+ALTER TABLE IF EXISTS public.orders
+    ADD CONSTRAINT orders_status_check CHECK (status IN ('forespoergsel', 'tilbud_sendt', 'betalt', 'afvist'));
+
+ALTER TABLE IF EXISTS public.orders
+    ADD CONSTRAINT orders_width_check CHECK (width >= 240 AND width <= 600);
+
+ALTER TABLE IF EXISTS public.orders
+    ADD CONSTRAINT orders_length_check CHECK (length >= 240 AND length <= 780);
+
+ALTER TABLE IF EXISTS public.order_line
+    ADD CONSTRAINT order_line_quantity_check CHECK (quantity > 0);
+
+ALTER TABLE IF EXISTS public.order_line
+    ADD CONSTRAINT order_line_unit_price_check CHECK (unit_price >= 0);
+
+ALTER TABLE IF EXISTS public.material
+    ADD CONSTRAINT material_type_check CHECK (type IN ('stolpe', 'rem', 'spaer', 'stern', 'skrue'));
+
+ALTER TABLE IF EXISTS public.material_variant
+    ADD CONSTRAINT material_variant_length_check CHECK (length > 0);
+
+ALTER TABLE IF EXISTS public.material_variant
+    ADD CONSTRAINT material_variant_price_check CHECK (price >= 0);
+
 END;
