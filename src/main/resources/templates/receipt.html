@@ -6,11 +6,28 @@
     <title>Tak for din forespørgsel · Fog</title>
     <link rel="stylesheet" href="/css/base.css">
     <link rel="stylesheet" href="/css/fragments.css">
+    <link rel="stylesheet" href="/css/carport-form.css">
 </head>
 <body>
 <div th:replace="~{fragments/navbar :: navbar}"></div>
 <main>
-    <!-- indhold -->
+    <section class="configurator">
+        <div class="configurator-text">
+            <h1>Tak for din forespørgsel</h1>
+            <p>Vi har modtaget din forespørgsel. En af vores fagfolk kontakter dig med et tilbud.</p>
+
+            <dl class="overview">
+                <dt>Ordrenummer</dt>
+                <dd th:text="${orderId}">123</dd>
+            </dl>
+
+            <p>Gem dit ordrenummer. Du skal bruge det sammen med din email for at finde dit tilbud.</p>
+
+            <div class="buttons">
+                <a href="/" class="button button-primary">Til forsiden</a>
+            </div>
+        </div>
+    </section>
 </main>
 <div th:replace="~{fragments/footer :: footer}"></div>
 </body>
