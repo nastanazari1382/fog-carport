@@ -1,6 +1,7 @@
 package persistence;
 
 import entities.Order;
+import exceptions.DatabaseException;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -67,4 +68,55 @@ class OrderMapperTest {
         }
     }
 
+    // Creates an order, reads it again by id and checks that all fields match
+    @Test
+    void getOrderByIdReturnsOrder() throws Exception {
+        // Arrange
+        int id = OrderMapper.createOrder(new Order(420, 600, "Dorte Lund", "dorte@mail.dk", "22334455"), connectionPool);
+
+        // Act
+        Order order = OrderMapper.getOrderById(id, connectionPool);
+
+        // Assert
+        assertEquals(id, order.getId());
+        assertEquals(420, order.getWidth());
+        assertEquals(600, order.getLength());
+        assertEquals("Dorte Lund", order.getCustomerName());
+        assertEquals("dorte@mail.dk", order.getCustomerEmail());
+        assertEquals("22334455", order.getCustomerPhone());
+        assertEquals("forespoergsel", order.getStatus());
+    }
+
+    // An id that does not exist should give a DatabaseException
+    @Test
+    void getOrderByIdThrowsWhenNotFound() {
+        assertThrows(DatabaseException.class, () -> OrderMapper.getOrderById(-1, connectionPool));
+    }
+
+    // Changes the status of an order and checks that the new status is saved
+    @Test
+    void updateOrderStatusChangesStatus() throws Exception {
+        // Arrange
+        int id = OrderMapper.createOrder(new Order(300, 480, "Emil Berg", "emil@mail.dk", "33445566"), connectionPool);
+
+        // Act
+        OrderMapper.updateOrderStatus(id, "tilbud_sendt", connectionPool);
+
+        // Assert
+        Order order = OrderMapper.getOrderById(id, connectionPool);
+        assertEquals("tilbud_sendt", order.getStatus());
+    }
+
+    // Deletes an order and checks that it can no longer be found
+    @Test
+    void deleteOrderRemovesOrder() throws Exception {
+        // Arrange
+        int id = OrderMapper.createOrder(new Order(360, 540, "Freja Holm", "freja@mail.dk", "44556677"), connectionPool);
+
+        // Act
+        OrderMapper.deleteOrder(id, connectionPool);
+
+        // Assert
+        assertThrows(DatabaseException.class, () -> OrderMapper.getOrderById(id, connectionPool));
+    }
 }

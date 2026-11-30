@@ -43,4 +43,78 @@ public class OrderMapper {
         // Only reached if the database did not send an id back
         throw new DatabaseException("Forespørgslen fik intet ordrenummer", null);
     }
+
+    // Reads one order by its id. Throws DatabaseException if the order does not exist.
+    public static Order getOrderById(int id, ConnectionPool connectionPool) throws DatabaseException {
+        String sql = "SELECT id, width, length, customer_name, customer_email, customer_phone, status "
+                + "FROM orders WHERE id = ?";
+
+        try (Connection connection = connectionPool.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql)) {
+
+            ps.setInt(1, id);
+            ResultSet rs = ps.executeQuery();
+
+            if (rs.next()) {
+
+                return new Order(
+                        rs.getInt("id"),
+                        rs.getInt("width"),
+                        rs.getInt("length"),
+                        rs.getString("customer_name"),
+                        rs.getString("customer_email"),
+                        rs.getString("customer_phone"),
+                        rs.getString("status")
+                );
+            }
+
+        } catch (SQLException e) {
+            throw new DatabaseException("Ordren kunne ikke hentes", e);
+        }
+
+        throw new DatabaseException("Ordren med id " + id + " findes ikke", null);
+    }
+
+    // Changes the status of an order, when the seller sends an offer
+    public static void updateOrderStatus(int id, String status, ConnectionPool connectionPool) throws DatabaseException {
+        String sql = "UPDATE orders SET status = ? WHERE id = ?";
+
+        try (Connection connection = connectionPool.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql)) {
+
+            ps.setString(1, status);
+            ps.setInt(2, id);
+
+
+            int rowsAffected = ps.executeUpdate();
+
+            if (rowsAffected == 0) {
+                throw new DatabaseException("Ordren med id " + id + " findes ikke", null);
+            }
+
+        } catch (SQLException e) {
+            throw new DatabaseException("Status kunne ikke opdateres", e);
+        }
+    }
+
+    // Deletes an order by its id
+    public static void deleteOrder(int id, ConnectionPool connectionPool) throws DatabaseException {
+        String sql = "DELETE FROM orders WHERE id = ?";
+
+        try (Connection connection = connectionPool.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql)) {
+
+            ps.setInt(1, id);
+
+            int rowsAffected = ps.executeUpdate();
+
+            if (rowsAffected == 0) {
+                throw new DatabaseException("Ordren med id " + id + " findes ikke", null);
+            }
+
+        } catch (SQLException e) {
+            throw new DatabaseException("Ordren kunne ikke slettes", e);
+        }
+    }
+
 }
