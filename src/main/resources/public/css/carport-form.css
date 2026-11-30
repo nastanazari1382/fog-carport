@@ -89,4 +89,18 @@
         flex-direction: column;
     }
 }
+.form-field input {
+    padding: 12px;
+    font-size: 15px;
+    border: 1px solid #B4B2A9;
+    border-radius: 4px;
+    background: white;
+}
+
+.contact-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 500px;
+}
 
