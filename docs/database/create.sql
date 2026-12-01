@@ -41,31 +41,30 @@ CREATE TABLE IF NOT EXISTS public.orders
     status character varying(20) COLLATE pg_catalog."default" NOT NULL DEFAULT 'forespoergsel'::character varying,
     width integer NOT NULL,
     length integer NOT NULL,
-    customer_name character varying(100) COLLATE pg_catalog."default" NOT NULL,
-    customer_email character varying(255) COLLATE pg_catalog."default" NOT NULL,
-    customer_phone character varying(20) COLLATE pg_catalog."default" NOT NULL,
+    customer_id integer NOT NULL,
     sales_price numeric(10, 2),
-    user_id integer,
     seller_id integer,
     CONSTRAINT orders_pkey PRIMARY KEY (id)
 );
 
-CREATE TABLE IF NOT EXISTS public.role
+CREATE TABLE IF NOT EXISTS public.customer
 (
     id serial NOT NULL,
-    name character varying(20) COLLATE pg_catalog."default" NOT NULL,
-    CONSTRAINT role_pkey PRIMARY KEY (id),
-    CONSTRAINT role_name_key UNIQUE (name)
+    name character varying(100) COLLATE pg_catalog."default" NOT NULL,
+    email character varying(255) COLLATE pg_catalog."default" NOT NULL,
+    phone character varying(20) COLLATE pg_catalog."default" NOT NULL,
+    password_hash character varying(255) COLLATE pg_catalog."default",
+    CONSTRAINT customer_pkey PRIMARY KEY (id),
+    CONSTRAINT customer_email_key UNIQUE (email)
 );
 
-CREATE TABLE IF NOT EXISTS public.users
+CREATE TABLE IF NOT EXISTS public.seller
 (
     id serial NOT NULL,
     email character varying(255) COLLATE pg_catalog."default" NOT NULL,
     password_hash character varying(255) COLLATE pg_catalog."default" NOT NULL,
-    role_id integer NOT NULL,
-    CONSTRAINT users_pkey PRIMARY KEY (id),
-    CONSTRAINT users_email_key UNIQUE (email)
+    CONSTRAINT seller_pkey PRIMARY KEY (id),
+    CONSTRAINT seller_email_key UNIQUE (email)
 );
 
 ALTER TABLE IF EXISTS public.material_variant
@@ -91,21 +90,14 @@ ALTER TABLE IF EXISTS public.order_line
 
 ALTER TABLE IF EXISTS public.orders
     ADD CONSTRAINT orders_seller_id_fkey FOREIGN KEY (seller_id)
-    REFERENCES public.users (id) MATCH SIMPLE
+    REFERENCES public.seller (id) MATCH SIMPLE
     ON UPDATE NO ACTION
     ON DELETE NO ACTION;
 
 
 ALTER TABLE IF EXISTS public.orders
-    ADD CONSTRAINT orders_user_id_fkey FOREIGN KEY (user_id)
-    REFERENCES public.users (id) MATCH SIMPLE
-    ON UPDATE NO ACTION
-    ON DELETE NO ACTION;
-
-
-ALTER TABLE IF EXISTS public.users
-    ADD CONSTRAINT users_role_id_fkey FOREIGN KEY (role_id)
-    REFERENCES public.role (id) MATCH SIMPLE
+    ADD CONSTRAINT orders_customer_id_fkey FOREIGN KEY (customer_id)
+    REFERENCES public.customer (id) MATCH SIMPLE
     ON UPDATE NO ACTION
     ON DELETE NO ACTION;
 
