@@ -20,4 +20,15 @@ public class OrderService {
             throw new OrderException("Skriv dit telefonnummer.");
         }
     }
+
+    // Checks that the phone number is 8 digits. Spaces are allowed, so "12 34 56 78" is accepted.
+    // Returns the number without spaces, or throws OrderException if it is not valid.
+    public static String validatePhone(String phone) throws OrderException {
+        String cleanPhone = phone.replace(" ", "");
+
+        if (!cleanPhone.matches("[0-9]{8}")) {
+            throw new OrderException("Telefonnummeret skal være 8 cifre.");
+        }
+        return cleanPhone;
+    }
 }

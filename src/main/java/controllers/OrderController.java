@@ -3,10 +3,12 @@ package controllers;
 import entities.Carport;
 import entities.Order;
 import exceptions.DatabaseException;
+import exceptions.OrderException;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import persistence.ConnectionPool;
 import persistence.OrderMapper;
+import services.OrderService;
 
 public class OrderController {
 
@@ -49,34 +51,25 @@ public class OrderController {
         ctx.attribute("name", name);
         ctx.attribute("email", email);
         ctx.attribute("phone", phone);
-
-        if (isEmpty(name) || isEmpty(email) || isEmpty(phone)) {
-            ctx.attribute("errorMessage", "Udfyld venligst navn, email og telefon.");
-            ctx.render("request-form.html");
-            return;
-        }
-
-        // Checkes if the phone nummer is valid. And removes spaces, so "12 34 56 78" is also accepted
-        phone = phone.replace(" ", "");
-
-        if (!phone.matches("[0-9]{8}")) {
-            ctx.attribute("errorMessage", "Telefonnummeret skal være 8 cifre.");
-            ctx.render("request-form.html");
-            return;
-        }
-
-
         try {
+            OrderService.validateContact(name, email, phone);
+            phone = OrderService.validatePhone(phone);
+
             Order order = new Order(carport.getWidth(), carport.getLength(), name, email, phone);
             int orderId = OrderMapper.createOrder(order, connectionPool);
             ctx.sessionAttribute("orderId", orderId);
             ctx.redirect("/receipt");
+
+        } catch (OrderException e) {
+            ctx.attribute("errorMessage", e.getMessage());
+            ctx.render("request-form.html");
 
         } catch (DatabaseException e) {
             ctx.attribute("errorMessage", "Noget gik galt. Prøv igen senere.");
             ctx.render("request-form.html");
         }
     }
+
     // Shows the receipt with the order number
     private void showReceipt(Context ctx) {
         Integer orderId = ctx.sessionAttribute("orderId");
@@ -88,7 +81,4 @@ public class OrderController {
         ctx.render("receipt.html");
     }
 
-    private boolean isEmpty(String value) {
-        return value == null || value.isBlank();
-    }
 }

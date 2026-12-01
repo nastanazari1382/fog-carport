@@ -53,4 +53,33 @@ class OrderServiceTest {
         assertThrows(OrderException.class,
                 () -> OrderService.validateContact(null, "anna@mail.dk", "12345678"));
     }
+
+
+    @Test
+    void validPhone() {
+        assertEquals("12345678", OrderService.validatePhone("12345678"));
+    }
+
+    @Test
+    void validPhoneWithSpaces() {
+        assertEquals("12345678", OrderService.validatePhone("12 34 56 78"));
+    }
+
+    @Test
+    void phoneTooShortThrows() {
+        OrderException e = assertThrows(OrderException.class,
+                () -> OrderService.validatePhone("1234567"));
+
+        assertEquals("Telefonnummeret skal være 8 cifre.", e.getMessage());
+    }
+
+    @Test
+    void phoneTooLongThrows() {
+        assertThrows(OrderException.class, () -> OrderService.validatePhone("123456789"));
+    }
+
+    @Test
+    void phoneWithLettersThrows() {
+        assertThrows(OrderException.class, () -> OrderService.validatePhone("1234abcd"));
+    }
 }
