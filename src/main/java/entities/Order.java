@@ -4,26 +4,20 @@ public class Order {
     private int id;
     private int width;
     private int length;
-    private String customerName;
-    private String customerEmail;
-    private String customerPhone;
+    private Customer customer;
     private String status;
 
-    public Order(int width, int length, String customerName, String customerEmail, String customerPhone) {
+    public Order(int width, int length, Customer customer) {
         this.width = width;
         this.length = length;
-        this.customerName = customerName;
-        this.customerEmail = customerEmail;
-        this.customerPhone = customerPhone;
+        this.customer = customer;
     }
 
-    public Order(int id, int width, int length, String customerName, String customerEmail, String customerPhone, String status) {
+    public Order(int id, int width, int length, Customer customer, String status) {
         this.id = id;
         this.width = width;
         this.length = length;
-        this.customerName = customerName;
-        this.customerEmail = customerEmail;
-        this.customerPhone = customerPhone;
+        this.customer = customer;
         this.status = status;
     }
 
@@ -39,17 +33,7 @@ public class Order {
         return length;
     }
 
-    public String getCustomerName() {
-        return customerName;
-    }
-
-    public String getCustomerEmail() {
-        return customerEmail;
-    }
-
-    public String getCustomerPhone() {
-        return customerPhone;
-    }
+    public Customer getCustomer() {return customer;}
 
     public String getStatus() {
         return status;
@@ -58,6 +42,6 @@ public class Order {
     @Override
     public String toString() {
         return "Order{id=" + id + ", width=" + width + ", length=" + length
-                + ", customerName='" + customerName + "', status='" + status + "'}";
+                + ", customer=" + customer + ", status='" + status + "'}";
     }
 }
