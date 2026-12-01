@@ -6,29 +6,26 @@
     <title>Tak for din forespørgsel · Fog</title>
     <link rel="stylesheet" href="/css/base.css">
     <link rel="stylesheet" href="/css/fragments.css">
-    <link rel="stylesheet" href="/css/carport-form.css">
+    <link rel="stylesheet" href="/css/receipt.css">
 </head>
 <body>
 <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<nav class="breadcrumb">
+    <a href="/">⌂</a> / <a href="/carport">Carporte</a> / Kvittering
+</nav>
+
 <main>
-    <section class="configurator">
-        <div class="configurator-text">
-            <h1>Tak for din forespørgsel</h1>
-            <p>Vi har modtaget din forespørgsel. En af vores fagfolk kontakter dig med et tilbud.</p>
-
-            <dl class="overview">
-                <dt>Ordrenummer</dt>
-                <dd th:text="${orderId}">123</dd>
-            </dl>
-
-            <p>Gem dit ordrenummer. Du skal bruge det sammen med din email for at finde dit tilbud.</p>
-
-            <div class="buttons">
-                <a href="/" class="button button-primary">Til forsiden</a>
-            </div>
-        </div>
+    <section class="receipt">
+        <p class="receipt-check">✓</p>
+        <h1>Tak for din forespørgsel</h1>
+        <p>Dit ordrenummer</p>
+        <p class="receipt-number" th:text="'#' + ${orderId}">#1042</p>
+        <p>En af vores fagfolk kontakter dig. Brug ordrenummer og email under "Mit tilbud".</p>
+        <a href="/offer/find" class="button button-secondary">Find mit tilbud</a>
     </section>
 </main>
+
 <div th:replace="~{fragments/footer :: footer}"></div>
 </body>
 </html>

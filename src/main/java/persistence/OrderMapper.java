@@ -1,5 +1,6 @@
 package persistence;
 
+import entities.Customer;
 import entities.Order;
 import exceptions.DatabaseException;
 
@@ -13,8 +14,8 @@ public class OrderMapper {
     // Saves a new order and returns its id.
     public static int createOrder(Order order, ConnectionPool connectionPool) throws DatabaseException {
         // RETURNING id gives us the id the database created for the new order
-        String sql = "INSERT INTO orders (width, length, customer_name, customer_email, customer_phone) " +
-                "VALUES (?, ?, ?, ?, ?) " +
+        String sql = "INSERT INTO orders (width, length, customer_id) " +
+                "VALUES (?, ?, ?) " +
                 "RETURNING id";
 
         // try-with-resources closes the connection, so it always goes back to the pool
@@ -24,9 +25,7 @@ public class OrderMapper {
             // The ? are filled in by PreparedStatement, which protects against SQL injection
             ps.setInt(1, order.getWidth());
             ps.setInt(2, order.getLength());
-            ps.setString(3, order.getCustomerName());
-            ps.setString(4, order.getCustomerEmail());
-            ps.setString(5, order.getCustomerPhone());
+            ps.setInt(3, order.getCustomer().getId());
 
             // executeQuery (not executeUpdate), because RETURNING sends a row back
             ResultSet rs = ps.executeQuery();
@@ -44,10 +43,13 @@ public class OrderMapper {
         throw new DatabaseException("Forespørgslen fik intet ordrenummer", null);
     }
 
-    // Reads one order by its id. Throws DatabaseException if the order does not exist.
+    // Reads one order and its customer by the order id. Throws DatabaseException if the order does not exist.
     public static Order getOrderById(int id, ConnectionPool connectionPool) throws DatabaseException {
-        String sql = "SELECT id, width, length, customer_name, customer_email, customer_phone, status "
-                + "FROM orders WHERE id = ?";
+        String sql = "SELECT orders.id, orders.width, orders.length, orders.status, "
+                + "orders.customer_id, customer.name, customer.email, customer.phone "
+                + "FROM orders "
+                + "JOIN customer ON orders.customer_id = customer.id "
+                + "WHERE orders.id = ?";
 
         try (Connection connection = connectionPool.getConnection();
              PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -56,14 +58,19 @@ public class OrderMapper {
             ResultSet rs = ps.executeQuery();
 
             if (rs.next()) {
+                // The customer is created first, because the order needs it
+                Customer customer = new Customer(
+                        rs.getInt("customer_id"),
+                        rs.getString("name"),
+                        rs.getString("email"),
+                        rs.getString("phone")
+                );
 
                 return new Order(
                         rs.getInt("id"),
                         rs.getInt("width"),
                         rs.getInt("length"),
-                        rs.getString("customer_name"),
-                        rs.getString("customer_email"),
-                        rs.getString("customer_phone"),
+                        customer,
                         rs.getString("status")
                 );
             }
