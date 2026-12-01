@@ -1,12 +1,14 @@
 package controllers;
 
 import entities.Carport;
+import entities.Customer;
 import entities.Order;
 import exceptions.DatabaseException;
 import exceptions.OrderException;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import persistence.ConnectionPool;
+import persistence.CustomerMapper;
 import persistence.OrderMapper;
 import services.OrderService;
 
@@ -32,6 +34,7 @@ public class OrderController {
             ctx.redirect("/carport");
             return;
         }
+        ctx.attribute("carport", carport);
         ctx.render("request-form.html");
     }
 
@@ -43,6 +46,7 @@ public class OrderController {
             ctx.redirect("/carport");
             return;
         }
+        ctx.attribute("carport", carport);
 
         String name = ctx.formParam("name");
         String email = ctx.formParam("email");
@@ -55,7 +59,15 @@ public class OrderController {
             OrderService.validateContact(name, email, phone);
             phone = OrderService.validatePhone(phone);
 
-            Order order = new Order(carport.getWidth(), carport.getLength(), name, email, phone);
+            // Finds the customer by email, or creates a new customer the first time
+            Customer customer = CustomerMapper.getCustomerByEmail(email, connectionPool);
+            if (customer == null) {
+                Customer newCustomer = new Customer(name, email, phone);
+                int customerId = CustomerMapper.createCustomer(newCustomer, connectionPool);
+                customer = new Customer(customerId, name, email, phone);
+            }
+
+            Order order = new Order(carport.getWidth(), carport.getLength(), customer);
             int orderId = OrderMapper.createOrder(order, connectionPool);
             ctx.sessionAttribute("orderId", orderId);
             ctx.redirect("/receipt");
