@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="da" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Forespørgsel · Fog</title>
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/fragments.css">
+    <link rel="stylesheet" href="/css/seller.css">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main>
+    <a href="/seller/requests" class="back-link">← Alle forespørgsler</a>
+
+    <h1 th:text="'Forespørgsel #' + ${order.id}">Forespørgsel #1042</h1>
+
+    <dl class="request-detail">
+        <dt>Kunde</dt>
+        <dd th:text="${order.customer.name}">Karen Hansen</dd>
+
+        <dt>Email</dt>
+        <dd th:text="${order.customer.email}">karen@mail.dk</dd>
+
+        <dt>Telefon</dt>
+        <dd th:text="${order.customer.phone}">12345678</dd>
+
+        <dt>Mål</dt>
+        <dd th:text="${order.width} + ' × ' + ${order.length} + ' cm, fladt tag'">600 × 780 cm, fladt tag</dd>
+
+        <dt>Status</dt>
+        <dd th:switch="${order.status}">
+            <span th:case="'forespoergsel'">Ny</span>
+            <span th:case="'tilbud_sendt'">Tilbud sendt</span>
+            <span th:case="'betalt'">Betalt</span>
+            <span th:case="'afvist'">Afvist</span>
+        </dd>
+    </dl>
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

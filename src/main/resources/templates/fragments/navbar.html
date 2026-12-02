@@ -8,7 +8,8 @@
     <nav class="navbar-links">
         <a href="/">Carporte</a>
         <a href="/offer/find">Mit tilbud</a>
-        <a href="/seller/login">Log ind</a>
+        <a href="/seller/login" th:if="${session.seller == null}">Log ind</a>
+        <a href="/seller/logout" th:if="${session.seller != null}">Log ud</a>
     </nav>
 </header>
 

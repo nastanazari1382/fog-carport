@@ -8,6 +8,8 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 
 public class OrderMapper {
 
@@ -80,6 +82,48 @@ public class OrderMapper {
         }
 
         throw new DatabaseException("Ordren med id " + id + " findes ikke", null);
+    }
+
+    // Reads all orders with their customer, newest first, so the seller can see all requests
+    public static List<Order> getAllOrders(ConnectionPool connectionPool) throws DatabaseException {
+        String sql = "SELECT orders.id, orders.width, orders.length, orders.status, orders.created_at, "
+                + "orders.customer_id, customer.name, customer.email, customer.phone "
+                + "FROM orders "
+                + "JOIN customer ON orders.customer_id = customer.id "
+                + "ORDER BY orders.created_at DESC";
+
+        List<Order> orders = new ArrayList<>();
+
+        try (Connection connection = connectionPool.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql)) {
+
+            ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+                Customer customer = new Customer(
+                        rs.getInt("customer_id"),
+                        rs.getString("name"),
+                        rs.getString("email"),
+                        rs.getString("phone")
+                );
+
+                Order order = new Order(
+                        rs.getInt("id"),
+                        rs.getInt("width"),
+                        rs.getInt("length"),
+                        customer,
+                        rs.getString("status"),
+                        rs.getTimestamp("created_at").toLocalDateTime()
+                );
+
+                orders.add(order);
+            }
+
+        } catch (SQLException e) {
+            throw new DatabaseException("Forespørgslerne kunne ikke hentes", e);
+        }
+
+        return orders;
     }
 
     // Changes the status of an order, when the seller sends an offer

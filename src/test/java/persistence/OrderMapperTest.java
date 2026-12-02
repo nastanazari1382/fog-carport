@@ -8,6 +8,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.sql.*;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -138,5 +139,36 @@ class OrderMapperTest {
 
         // Assert
         assertThrows(DatabaseException.class, () -> OrderMapper.getOrderById(id, connectionPool));
+    }
+    // All orders should be returned with their customer, and the newest should be first
+    @Test
+    void getAllOrdersNewestFirst() throws Exception {
+        // Arrange: two orders with a known date, so we know which one is newest
+        try (Connection connection = connectionPool.getConnection();
+             Statement stmt = connection.createStatement()) {
+            stmt.execute("INSERT INTO orders (width, length, customer_id, created_at) VALUES "
+                    + "(300, 480, " + customer.getId() + ", '2026-11-20 10:00'), "
+                    + "(600, 780, " + customer.getId() + ", '2026-11-25 10:00')");
+        }
+
+        // Act
+        List<Order> orders = OrderMapper.getAllOrders(connectionPool);
+
+        // Assert
+        assertEquals(2, orders.size());
+        assertEquals(600, orders.get(0).getWidth());
+        assertEquals(300, orders.get(1).getWidth());
+        assertEquals("Anna Jensen", orders.get(0).getCustomer().getName());
+        assertNotNull(orders.get(0).getCreatedAt());
+    }
+
+    // With no orders in the database, the list should be empty, not null
+    @Test
+    void getAllOrdersEmpty() throws Exception {
+        // Act
+        List<Order> orders = OrderMapper.getAllOrders(connectionPool);
+
+        // Assert
+        assertTrue(orders.isEmpty());
     }
 }

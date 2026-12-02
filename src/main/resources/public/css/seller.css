@@ -1,0 +1,84 @@
+/* ---------- Sælgerlogin ---------- */
+main h1 {
+    color: var(--fog-blue);
+}
+
+.login-page {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.seller-login {
+    max-width: 400px;
+}
+
+.seller-login .button {
+    align-self: stretch;
+}
+
+/* ---------- Forespørgsler ---------- */
+.requests {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.requests th,
+.requests td {
+    padding: 12px 10px;
+    text-align: left;
+    border-bottom: 1px solid #D3D1C7;
+}
+
+.requests th {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.requests a {
+    color: var(--fog-blue);
+    font-weight: 600;
+}
+
+.requests tbody tr:hover {
+    background-color: var(--footer-bg);
+}
+
+.error-message {
+    color: #B3261E;
+    font-weight: 600;
+}
+
+@media (max-width: 600px) {
+    .requests {
+        font-size: 12px;
+    }
+
+    .requests th,
+    .requests td {
+        padding: 8px 4px;
+    }
+}
+
+/* ---------- Detaljeside ---------- */
+.back-link {
+    color: var(--fog-blue);
+    font-size: 14px;
+}
+
+.request-detail {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: 10px;
+    max-width: 500px;
+}
+
+.request-detail dt {
+    color: var(--text-muted);
+}
+
+.request-detail dd {
+    margin: 0;
+    font-weight: 600;
+}

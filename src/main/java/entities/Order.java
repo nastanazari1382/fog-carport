@@ -1,11 +1,14 @@
 package entities;
 
+import java.time.LocalDateTime;
+
 public class Order {
     private int id;
     private int width;
     private int length;
     private Customer customer;
     private String status;
+    private LocalDateTime createdAt;
 
     public Order(int width, int length, Customer customer) {
         this.width = width;
@@ -19,6 +22,14 @@ public class Order {
         this.length = length;
         this.customer = customer;
         this.status = status;
+    }
+    public Order(int id, int width, int length, Customer customer, String status, LocalDateTime createdAt) {
+        this.id = id;
+        this.width = width;
+        this.length = length;
+        this.customer = customer;
+        this.status = status;
+        this.createdAt = createdAt;
     }
 
     public int getId() {
@@ -37,6 +48,10 @@ public class Order {
 
     public String getStatus() {
         return status;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
     }
 
     @Override

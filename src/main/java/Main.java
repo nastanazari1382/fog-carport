@@ -3,6 +3,7 @@ import configuration.ThymeleafConfig;
 import controllers.CarportController;
 import controllers.MainController;
 import controllers.OrderController;
+import controllers.SellerController;
 import io.javalin.Javalin;
 import io.javalin.rendering.template.JavalinThymeleaf;
 import persistence.ConnectionPool;
@@ -24,5 +25,6 @@ public class Main {
         new MainController(connectionPool).addRoutes(app);
         new CarportController(connectionPool).addRoutes(app);
         new OrderController(connectionPool).addRoutes(app);
+        new SellerController(connectionPool).addRoutes(app);
     }
 }

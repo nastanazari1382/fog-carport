@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="da" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Forespørgsler · Fog</title>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/fragments.css">
+  <link rel="stylesheet" href="/css/seller.css">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main>
+  <h1>Forespørgsler</h1>
+
+  <p class="error-message" th:if="${errorMessage}" th:text="${errorMessage}"></p>
+  <p th:if="${orders != null and orders.isEmpty()}">Der er ingen forespørgsler endnu.</p>
+
+  <table class="requests" th:if="${orders != null and !orders.isEmpty()}">
+    <thead>
+    <tr>
+      <th>Nr.</th>
+      <th>Dato</th>
+      <th>Kunde</th>
+      <th>Mål</th>
+      <th>Status</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="order : ${orders}">
+      <td><a th:href="'/seller/requests/' + ${order.id}" th:text="'#' + ${order.id}">#1042</a></td>
+      <td th:text="${#temporals.format(order.createdAt, 'dd/MM')}">25/11</td>
+      <td th:text="${order.customer.name}">Karen Hansen</td>
+      <td th:text="${order.width} + ' × ' + ${order.length}">600 × 780</td>
+      <td th:switch="${order.status}">
+        <span th:case="'forespoergsel'">Ny</span>
+        <span th:case="'tilbud_sendt'">Tilbud sendt</span>
+        <span th:case="'betalt'">Betalt</span>
+        <span th:case="'afvist'">Afvist</span>
+      </td>
+    </tr>
+    </tbody>
+  </table>
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>
