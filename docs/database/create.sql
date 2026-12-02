@@ -118,7 +118,7 @@ ALTER TABLE IF EXISTS public.order_line
     ADD CONSTRAINT order_line_unit_price_check CHECK (unit_price >= 0);
 
 ALTER TABLE IF EXISTS public.material
-    ADD CONSTRAINT material_type_check CHECK (type IN ('stolpe', 'rem', 'spaer', 'stern', 'skrue'));
+    ADD CONSTRAINT material_type_check CHECK (type IN ('stolpe', 'rem', 'spaer', 'stern', 'skrue', 'tagplade'));
 
 ALTER TABLE IF EXISTS public.material_variant
     ADD CONSTRAINT material_variant_length_check CHECK (length > 0);
