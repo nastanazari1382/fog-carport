@@ -40,4 +40,29 @@ public class CarportCalculator {
         }
         return lengths;
     }
+
+    // Number of posts: 2 rows, max 310 cm between posts
+    public static int calculatePosts(int length) {
+        return 0;
+    }
+
+    // Number of beams (600 cm): 2 sides, more than one if longer than 600 cm
+    public static int calculateBeams(int length) {
+        return 0;
+    }
+
+    // Number of rafters (600 cm): max 60 cm between them
+    public static int calculateRafters(int length) {
+        return 0;
+    }
+
+    // Number of fascia boards (540 cm): front, back and both sides
+    public static int calculateFascia(int width, int length) {
+        return 0;
+    }
+
+    // Number of roof panels (600 cm): about 100 cm wide, 5 cm overhang at the back
+    public static int calculateRoofPanels(int width, int length) {
+        return 0;
+    }
 }
