@@ -43,7 +43,9 @@ public class CarportCalculator {
 
     // Number of posts: 2 rows, max 310 cm between posts
     public static int calculatePosts(int length) {
-        return 0;
+        int spaces = (int) Math.ceil(length / 310.0);
+        int postsPerSide = spaces + 1;
+        return postsPerSide*2;
     }
 
     // Number of beams (600 cm): 2 sides, more than one if longer than 600 cm
