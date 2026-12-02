@@ -92,4 +92,46 @@ class CarportCalculatorTest {
         assertEquals(780, lengths.get(lengths.size() - 1));
         assertEquals(19, lengths.size());
     }
+
+    // 310 cm is exactly on the limit, so 2 posts per side are enough
+    @Test
+    void postsOnTheLimit() {
+        assertEquals(4, CarportCalculator.calculatePosts(310));
+    }
+
+    // 1 cm over the limit gives one more post per side
+    @Test
+    void postsOneCmOverTheLimit() {
+        assertEquals(6, CarportCalculator.calculatePosts(311));
+    }
+
+    // The longest carport needs 4 posts per side
+    @Test
+    void postsLongestCarport() {
+        assertEquals(8, CarportCalculator.calculatePosts(780));
+    }
+
+    // 600 cm fits one beam per side
+    @Test
+    void beamsOneBeamPerSide() {
+        assertEquals(2, CarportCalculator.calculateBeams(600));
+    }
+
+    // Over 600 cm the beam is joined from two pieces per side
+    @Test
+    void beamsTwoBeamsPerSide() {
+        assertEquals(4, CarportCalculator.calculateBeams(601));
+    }
+
+    // A normal length with max 60 cm between rafters
+    @Test
+    void raftersNormalLength() {
+        assertEquals(9, CarportCalculator.calculateRafters(480));
+    }
+
+    @Test
+    void raftersLongestCarport() {
+        assertEquals(14, CarportCalculator.calculateRafters(780));
+    }
+
 }
