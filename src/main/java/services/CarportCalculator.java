@@ -43,17 +43,22 @@ public class CarportCalculator {
 
     // Number of posts: 2 rows, max 310 cm between posts
     public static int calculatePosts(int length) {
-        return 0;
+        int spaces = (int) Math.ceil(length / 310.0);
+        int postsPerSide = spaces + 1;
+        return postsPerSide*2;
     }
 
     // Number of beams (600 cm): 2 sides, more than one if longer than 600 cm
     public static int calculateBeams(int length) {
-        return 0;
+        int beamsPerSide = (int) Math.ceil(length / 600.0);
+        return beamsPerSide * 2;
     }
 
     // Number of rafters (600 cm): max 60 cm between them
     public static int calculateRafters(int length) {
-        return 0;
+        int spaces = (int) Math.ceil(length / 60.0);
+        int raftersTotal = spaces + 1;
+        return raftersTotal;
     }
 
     // Number of fascia boards (540 cm): front, back and both sides
