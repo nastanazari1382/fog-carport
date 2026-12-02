@@ -50,7 +50,8 @@ public class CarportCalculator {
 
     // Number of beams (600 cm): 2 sides, more than one if longer than 600 cm
     public static int calculateBeams(int length) {
-        return 0;
+        int beamsPerSide = (int) Math.ceil(length / 600.0);
+        return beamsPerSide * 2;
     }
 
     // Number of rafters (600 cm): max 60 cm between them
