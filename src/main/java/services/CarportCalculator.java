@@ -56,7 +56,9 @@ public class CarportCalculator {
 
     // Number of rafters (600 cm): max 60 cm between them
     public static int calculateRafters(int length) {
-        return 0;
+        int spaces = (int) Math.ceil(length / 60.0);
+        int raftersTotal = spaces + 1;
+        return raftersTotal;
     }
 
     // Number of fascia boards (540 cm): front, back and both sides
