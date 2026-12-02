@@ -24,6 +24,8 @@ public class SellerController {
         app.post("/seller/login", ctx -> login(ctx));
         app.get("/seller/requests", ctx -> showRequests(ctx));
         app.before("/seller/*", ctx -> checkSeller(ctx));
+        app.get("/seller/requests/{id}", ctx -> showRequest(ctx));
+        app.get("/seller/logout", ctx -> logout(ctx));
 
     }
 
@@ -83,5 +85,25 @@ public class SellerController {
             ctx.redirect("/seller/login");
             ctx.skipRemainingHandlers();
         }
+    }
+
+    // Shows one request with the customer's details and the measurements
+    private void showRequest(Context ctx) {
+        try {
+            int id = Integer.parseInt(ctx.pathParam("id"));
+            Order order = OrderMapper.getOrderById(id, connectionPool);
+
+                    ctx.attribute("order", order);
+                    ctx.render("seller-request-detail.html");
+
+        } catch (NumberFormatException | DatabaseException e) {
+            ctx.redirect("/seller/requests");
+        }
+    }
+
+    // Logs the seller out by removing the whole session
+    private void logout(Context ctx) {
+        ctx.req().getSession().invalidate();
+        ctx.redirect("/");
     }
 }

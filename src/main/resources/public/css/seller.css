@@ -60,3 +60,25 @@ main h1 {
         padding: 8px 4px;
     }
 }
+
+/* ---------- Detaljeside ---------- */
+.back-link {
+    color: var(--fog-blue);
+    font-size: 14px;
+}
+
+.request-detail {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: 10px;
+    max-width: 500px;
+}
+
+.request-detail dt {
+    color: var(--text-muted);
+}
+
+.request-detail dd {
+    margin: 0;
+    font-weight: 600;
+}
