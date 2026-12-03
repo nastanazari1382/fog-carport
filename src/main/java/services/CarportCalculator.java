@@ -63,11 +63,22 @@ public class CarportCalculator {
 
     // Number of fascia boards (540 cm): front, back and both sides
     public static int calculateFascia(int width, int length) {
-        return 0;
+        int boardsFrontAndBack = (int) Math.ceil(width / 540.0) * 2;
+        int boardsSides = (int) Math.ceil(length / 540.0) * 2;
+        return boardsFrontAndBack + boardsSides;
     }
 
     // Number of roof panels (600 cm): about 100 cm wide, 5 cm overhang at the back
     public static int calculateRoofPanels(int width, int length) {
-        return 0;
+        int panelsAcross = (int) Math.ceil(width / 100.0);
+        int panelsAlong = (int) Math.ceil((length + 5) / 600.0);
+        return panelsAcross * panelsAlong;
+    }
+
+    // Number of screw packs (200 per pack): 12 screws per m² roof
+    public static int calculateScrewPacks(int width, int length) {
+        double roofArea = (width / 100.0) * (length / 100.0);
+        int screws = (int) Math.ceil(roofArea * 12);
+        return (int) Math.ceil(screws / 200.0);
     }
 }
