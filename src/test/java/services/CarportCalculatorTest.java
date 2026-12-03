@@ -134,4 +134,51 @@ class CarportCalculatorTest {
         assertEquals(14, CarportCalculator.calculateRafters(780));
     }
 
+    // 540 cm is exactly one fascia board, so one board on each of the four sides
+    @Test
+    void fasciaOnTheLimit() {
+        assertEquals(4, CarportCalculator.calculateFascia(540, 540));
+    }
+
+    // 1 cm over in width gives two boards at the front and two at the back
+    @Test
+    void fasciaWidthOneCmOver() {
+        assertEquals(6, CarportCalculator.calculateFascia(541, 540));
+    }
+
+    // The biggest carport needs two boards on every side, same as Fog's list
+    @Test
+    void fasciaBiggestCarport() {
+        assertEquals(8, CarportCalculator.calculateFascia(600, 780));
+    }
+
+    // 595 + 5 cm overhang = 600, so one row of panels is enough
+    @Test
+    void roofPanelsOverhangOnTheLimit() {
+        assertEquals(6, CarportCalculator.calculateRoofPanels(600, 595));
+    }
+
+    // 596 + 5 cm overhang = 601, so a second row of panels is needed
+    @Test
+    void roofPanelsOverhangOneCmOver() {
+        assertEquals(12, CarportCalculator.calculateRoofPanels(600, 596));
+    }
+
+    // A small carport: 3 panels across and 1 in the length
+    @Test
+    void roofPanelsSmallCarport() {
+        assertEquals(3, CarportCalculator.calculateRoofPanels(300, 480));
+    }
+
+    // 300 x 480 is 14.4 m² roof: 173 screws fit in one pack of 200
+    @Test
+    void screwPacksSmallCarport() {
+        assertEquals(1, CarportCalculator.calculateScrewPacks(300, 480));
+    }
+
+    // 600 x 780 is 46.8 m² roof: 562 screws need three packs
+    @Test
+    void screwPacksBiggestCarport() {
+        assertEquals(3, CarportCalculator.calculateScrewPacks(600, 780));
+    }
 }
