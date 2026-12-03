@@ -9,6 +9,7 @@ public class Order {
     private Customer customer;
     private String status;
     private LocalDateTime createdAt;
+    private Double salesPrice;
 
     public Order(int width, int length, Customer customer) {
         this.width = width;
@@ -32,6 +33,7 @@ public class Order {
         this.createdAt = createdAt;
     }
 
+
     public int getId() {
         return id;
     }
@@ -52,6 +54,14 @@ public class Order {
 
     public LocalDateTime getCreatedAt() {
         return createdAt;
+    }
+
+    public Double getSalesPrice() {
+        return salesPrice;
+    }
+
+    public void setSalesPrice(Double salesPrice) {
+        this.salesPrice = salesPrice;
     }
 
     @Override

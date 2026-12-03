@@ -171,4 +171,32 @@ class OrderMapperTest {
         // Assert
         assertTrue(orders.isEmpty());
     }
+
+    // A new order has no sales price yet, so it should be null and not 0
+    @Test
+    void newOrderHasNoSalesPrice() throws Exception {
+        int id = OrderMapper.createOrder(new Order(600, 780, customer), connectionPool);
+
+        Order order = OrderMapper.getOrderById(id, connectionPool);
+
+        assertNull(order.getSalesPrice());
+    }
+
+    // When the seller saves a sales price, it should be read back with the order
+    @Test
+    void updateSalesPriceSavesPrice() throws Exception {
+        int id = OrderMapper.createOrder(new Order(600, 780, customer), connectionPool);
+
+        OrderMapper.updateSalesPrice(id, 12500.00, connectionPool);
+
+        Order order = OrderMapper.getOrderById(id, connectionPool);
+        assertEquals(12500.00, order.getSalesPrice());
+    }
+
+    // Saving a price on an order that does not exist should give an error
+    @Test
+    void updateSalesPriceThrowsWhenNotFound() {
+        assertThrows(DatabaseException.class,
+                () -> OrderMapper.updateSalesPrice(-1, 12500.00, connectionPool));
+    }
 }

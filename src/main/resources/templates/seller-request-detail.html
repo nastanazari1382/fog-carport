@@ -11,32 +11,63 @@
 <body>
 <div th:replace="~{fragments/navbar :: navbar}"></div>
 
+<nav class="breadcrumb">
+    <a href="/">⌂</a> / Sælger / <a href="/seller/requests">Forespørgsler</a> /
+    <span th:text="${order.id}">1042</span>
+</nav>
+
 <main>
-    <a href="/seller/requests" class="back-link">← Alle forespørgsler</a>
+    <div class="detail-cards">
+        <section class="card">
+            <h2 class="card-title" th:text="${order.customer.name}">Karen Hansen</h2>
+            <p class="card-muted" th:text="${order.customer.email} + ' · ' + ${order.customer.phone}">karen@mail.dk · 12345678</p>
+            <p class="card-measures" th:text="${order.width} + ' × ' + ${order.length} + ' cm'">600 × 780 cm</p>
+        </section>
 
-    <h1 th:text="'Forespørgsel #' + ${order.id}">Forespørgsel #1042</h1>
+        <section class="card">
+            <form method="post" th:action="@{/seller/requests/{id}/price(id=${order.id})}">
+                <div class="price-row">
+                    <span>Indkøbspris</span>
+                    <span th:text="${#numbers.formatDecimal(costPrice, 1, 'POINT', 0, 'COMMA')} + ',-'">13.990,-</span>
+                </div>
 
-    <dl class="request-detail">
-        <dt>Kunde</dt>
-        <dd th:text="${order.customer.name}">Karen Hansen</dd>
+                <div class="price-row">
+                    <label for="salesPrice">Salgspris</label>
+                    <input id="salesPrice" name="salesPrice" class="price-input"
+                           th:value="${#numbers.formatDecimal(salesPrice, 1, 'NONE', 0, 'COMMA')}">
+                </div>
 
-        <dt>Email</dt>
-        <dd th:text="${order.customer.email}">karen@mail.dk</dd>
+                <div class="price-row">
+                    <span>Dækningsgrad</span>
+                    <span th:text="${#numbers.formatDecimal(margin, 1, 'POINT', 1, 'COMMA')} + ' %'">30,0 %</span>
+                </div>
 
-        <dt>Telefon</dt>
-        <dd th:text="${order.customer.phone}">12345678</dd>
+                <p class="error-message" th:if="${errorMessage}" th:text="${errorMessage}">Fejl</p>
 
-        <dt>Mål</dt>
-        <dd th:text="${order.width} + ' × ' + ${order.length} + ' cm, fladt tag'">600 × 780 cm, fladt tag</dd>
+                <button type="submit" class="button button-primary">Gem pris</button>
+            </form>
+        </section>
+    </div>
 
-        <dt>Status</dt>
-        <dd th:switch="${order.status}">
-            <span th:case="'forespoergsel'">Ny</span>
-            <span th:case="'tilbud_sendt'">Tilbud sendt</span>
-            <span th:case="'betalt'">Betalt</span>
-            <span th:case="'afvist'">Afvist</span>
-        </dd>
-    </dl>
+    <h2 class="bom-title">Stykliste (beregnet automatisk)</h2>
+    <table class="bom">
+        <thead>
+        <tr>
+            <th>Materiale</th>
+            <th>Længde</th>
+            <th>Antal</th>
+            <th>Pris</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="line : ${orderLines}">
+            <td th:text="${line.variant.name}">97x97 mm trykimp. stolpe</td>
+            <td th:text="${line.variant.length != null} ? ${line.variant.length} + ' cm' : '–'">300 cm</td>
+            <td th:text="${line.quantity} + ' ' + ${line.variant.unit}">8 stk</td>
+            <td th:text="${#numbers.formatDecimal(line.totalPrice, 1, 'POINT', 0, 'COMMA')} + ',-'">1.512,-</td>
+        </tr>
+        </tbody>
+    </table>
 </main>
 
 <div th:replace="~{fragments/footer :: footer}"></div>

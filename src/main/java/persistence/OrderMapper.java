@@ -47,7 +47,7 @@ public class OrderMapper {
 
     // Reads one order and its customer by the order id. Throws DatabaseException if the order does not exist.
     public static Order getOrderById(int id, ConnectionPool connectionPool) throws DatabaseException {
-        String sql = "SELECT orders.id, orders.width, orders.length, orders.status, "
+        String sql = "SELECT orders.id, orders.width, orders.length, orders.status, orders.sales_price, "
                 + "orders.customer_id, customer.name, customer.email, customer.phone "
                 + "FROM orders "
                 + "JOIN customer ON orders.customer_id = customer.id "
@@ -68,13 +68,18 @@ public class OrderMapper {
                         rs.getString("phone")
                 );
 
-                return new Order(
+                Order order = new Order(
                         rs.getInt("id"),
                         rs.getInt("width"),
                         rs.getInt("length"),
                         customer,
                         rs.getString("status")
                 );
+                double salesPrice = rs.getDouble("sales_price");
+                if (!rs.wasNull()) {
+                    order.setSalesPrice(salesPrice);
+                }
+                return order;
             }
 
         } catch (SQLException e) {
@@ -145,6 +150,27 @@ public class OrderMapper {
 
         } catch (SQLException e) {
             throw new DatabaseException("Status kunne ikke opdateres", e);
+        }
+    }
+
+    // Saves the sales price the seller has chosen for an order
+    public static void updateSalesPrice(int id, double salesPrice, ConnectionPool connectionPool) throws DatabaseException {
+        String sql = "UPDATE orders SET sales_price = ? WHERE id = ?";
+
+        try (Connection connection = connectionPool.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql)) {
+
+            ps.setDouble(1, salesPrice);
+            ps.setInt(2, id);
+
+            int rowsAffected = ps.executeUpdate();
+
+            if (rowsAffected == 0) {
+                throw new DatabaseException("Ordren med id " + id + " findes ikke", null);
+            }
+
+        } catch (SQLException e) {
+            throw new DatabaseException("Salgsprisen kunne ikke gemmes", e);
         }
     }
 
