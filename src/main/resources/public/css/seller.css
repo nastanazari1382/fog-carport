@@ -62,6 +62,20 @@ main h1 {
 }
 
 /* ---------- Detaljeside ---------- */
+
+.back-link {
+    display: inline-block;
+    margin-bottom: 18px;
+    color: var(--fog-blue);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.back-link:hover {
+    text-decoration: underline;
+}
+
 .detail-cards {
     display: grid;
     grid-template-columns: 1fr 1fr;
