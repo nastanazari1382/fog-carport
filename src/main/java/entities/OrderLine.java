@@ -13,6 +13,13 @@ public class OrderLine {
         this.unitPrice = variant.getPrice();
     }
 
+    public OrderLine(MaterialVariant variant, int quantity, String description, double unitPrice) {
+        this.variant = variant;
+        this.quantity = quantity;
+        this.description = description;
+        this.unitPrice = unitPrice;
+    }
+
     // Total price for this line: quantity × unit price
     public double getTotalPrice() {
         return quantity * unitPrice;
