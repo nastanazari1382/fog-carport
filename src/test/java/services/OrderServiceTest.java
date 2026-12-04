@@ -82,4 +82,28 @@ class OrderServiceTest {
     void phoneWithLettersThrows() {
         assertThrows(OrderException.class, () -> OrderService.validatePhone("1234abcd"));
     }
+
+    // A normal price, also with a Danish comma, should be read as a number
+    @Test
+    void parseSalesPriceValid() {
+        assertEquals(19990.0, OrderService.parseSalesPrice("19990"));
+        assertEquals(19990.5, OrderService.parseSalesPrice("19 990,50"));
+    }
+
+    @Test
+    void parseSalesPriceEmptyThrows() {
+        assertThrows(OrderException.class, () -> OrderService.parseSalesPrice(""));
+    }
+
+    @Test
+    void parseSalesPriceNotNumberThrows() {
+        assertThrows(OrderException.class, () -> OrderService.parseSalesPrice("abc"));
+    }
+
+    // 0 is the boundary and is not allowed, 1 is allowed
+    @Test
+    void parseSalesPriceBoundary() {
+        assertThrows(OrderException.class, () -> OrderService.parseSalesPrice("0"));
+        assertEquals(1.0, OrderService.parseSalesPrice("1"));
+    }
 }

@@ -31,4 +31,23 @@ public class OrderService {
         }
         return cleanPhone;
     }
+    // Turns the seller's text into a price. Allows spaces and a comma as decimal sign.
+// Throws OrderException if the price is not a number or is 0 or below.
+    public static double parseSalesPrice(String text) {
+        if (text == null || text.isBlank()) {
+            throw new OrderException("Skriv en salgspris.");
+        }
+
+        double salesPrice;
+        try {
+            salesPrice = Double.parseDouble(text.replace(" ", "").replace(",", "."));
+        } catch (NumberFormatException e) {
+            throw new OrderException("Salgsprisen skal være et tal.");
+        }
+
+        if (salesPrice <= 0) {
+            throw new OrderException("Salgsprisen skal være over 0 kr.");
+        }
+        return salesPrice;
+    }
 }
