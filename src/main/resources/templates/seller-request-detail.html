@@ -46,8 +46,18 @@
 
                 <p class="error-message" th:if="${errorMessage}" th:text="${errorMessage}">Fejl</p>
 
-                <button type="submit" class="button button-primary">Gem pris</button>
+                <button type="submit" class="button button-secondary">Gem pris</button>
             </form>
+
+            <form method="post" th:action="@{/seller/requests/{id}/offer(id=${order.id})}"
+                  th:if="${order.status == 'forespoergsel'}"
+                  class="send-offer">
+                <button type="submit" class="button button-primary">Send tilbud</button>
+            </form>
+
+            <p class="offer-sent send-offer" th:if="${order.status == 'tilbud_sendt'}">
+                ✓ Tilbuddet er sendt til kunden
+            </p>
         </section>
     </div>
 

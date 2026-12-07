@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="da" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dit tilbud · Fog</title>
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/fragments.css">
+    <link rel="stylesheet" href="/css/order.css">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<nav class="breadcrumb">
+    <a href="/">⌂</a> / <a href="/offer/find">Mit tilbud</a> /
+    <span th:text="'Ordre #' + ${order.id}">Ordre #1042</span>
+</nav>
+
+<main>
+    <section class="offer">
+        <div class="drawing-placeholder">Tegning</div>
+
+        <div class="offer-info">
+            <span class="status" th:switch="${order.status}">
+                <span th:case="'forespoergsel'">Forespørgsel</span>
+                <span th:case="'tilbud_sendt'">Tilbud sendt</span>
+                <span th:case="'betalt'">Betalt</span>
+                <span th:case="'afvist'">Afvist</span>
+            </span>
+
+            <p class="offer-order"
+               th:text="'Ordre #' + ${order.id} + ' · ' + ${order.width} + ' × ' + ${order.length} + ' cm'">
+                Ordre #1042 · 600 × 780 cm
+            </p>
+
+            <th:block th:if="${order.status == 'tilbud_sendt' or order.status == 'betalt'}">
+                <p class="offer-price"
+                   th:text="${#numbers.formatDecimal(order.salesPrice, 1, 'POINT', 0, 'COMMA')} + ',-'">19.990,-</p>
+                <p class="offer-note">Alle priser er inkl. moms</p>
+            </th:block>
+
+            <p class="offer-waiting" th:if="${order.status == 'forespoergsel'}">
+                Vi arbejder på dit tilbud. Du kan se prisen her, når en af vores fagfolk har sendt det.
+            </p>
+        </div>
+    </section>
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>
