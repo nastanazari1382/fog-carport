@@ -19,8 +19,8 @@ public class OfferController {
     }
 
     public void addRoutes(Javalin app) {
-        app.get("/offer", ctx -> showFindOffer(ctx));
-        app.post("/offer", ctx -> findOffer(ctx));
+        app.get("/offer/find", ctx -> showFindOffer(ctx));
+        app.post("/offer/find", ctx -> findOffer(ctx));
     }
 
     // Shows the form where the customer types order number and email

@@ -49,16 +49,11 @@
                 <button type="submit" class="button button-secondary">Gem pris</button>
             </form>
 
-            <form method="post" th:action="@{/seller/requests/{id}/send-offer(id=${order.id})}"
-                  th:if="${order.status == 'forespoergsel' and order.salesPrice != null}"
+            <form method="post" th:action="@{/seller/requests/{id}/offer(id=${order.id})}"
+                  th:if="${order.status == 'forespoergsel'}"
                   class="send-offer">
                 <button type="submit" class="button button-primary">Send tilbud</button>
             </form>
-
-            <p class="card-muted send-offer"
-               th:if="${order.status == 'forespoergsel' and order.salesPrice == null}">
-                Gem en salgspris, før du sender tilbuddet.
-            </p>
 
             <p class="offer-sent send-offer" th:if="${order.status == 'tilbud_sendt'}">
                 ✓ Tilbuddet er sendt til kunden
