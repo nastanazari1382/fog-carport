@@ -194,4 +194,50 @@ public class OrderMapper {
         }
     }
 
+    // Finds an order by its id, but only if the email belongs to the order's customer.
+    // Returns null if the id and email do not match.
+    public static Order getOrderByIdAndEmail(int id, String email, ConnectionPool connectionPool) throws DatabaseException {
+        String sql = "SELECT orders.id, orders.width, orders.length, orders.status, orders.sales_price, "
+                + "orders.customer_id, customer.name, customer.email, customer.phone "
+                + "FROM orders "
+                + "JOIN customer ON orders.customer_id = customer.id "
+                + "WHERE orders.id = ? AND LOWER(customer.email) = LOWER(?)";
+
+        try (Connection connection = connectionPool.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql)) {
+
+            ps.setInt(1, id);
+            ps.setString(2, email);
+            ResultSet rs = ps.executeQuery();
+
+            if (rs.next()) {
+                // The customer is created first, because the order needs it
+                Customer customer = new Customer(
+                        rs.getInt("customer_id"),
+                        rs.getString("name"),
+                        rs.getString("email"),
+                        rs.getString("phone")
+                );
+
+                Order order = new Order(
+                        rs.getInt("id"),
+                        rs.getInt("width"),
+                        rs.getInt("length"),
+                        customer,
+                        rs.getString("status")
+                );
+                double salesPrice = rs.getDouble("sales_price");
+                if (!rs.wasNull()) {
+                    order.setSalesPrice(salesPrice);
+                }
+                return order;
+            }
+
+        } catch (SQLException e) {
+            throw new DatabaseException("Ordren kunne ikke hentes", e);
+        }
+
+        // No order with this id and email: the customer typed something wrong, so we return null
+        return null;
+    }
 }

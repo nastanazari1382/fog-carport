@@ -33,6 +33,7 @@ public class SellerController {
         app.get("/seller/requests/{id}", ctx -> showRequest(ctx));
         app.post("/seller/requests/{id}/price", ctx -> updatePrice(ctx));
         app.get("/seller/logout", ctx -> logout(ctx));
+        app.post("/seller/requests/{id}/offer", ctx -> sendOffer(ctx));
     }
 
     // Shows the login page for sellers
@@ -153,5 +154,33 @@ public class SellerController {
     private void logout(Context ctx) {
         ctx.req().getSession().invalidate();
         ctx.redirect("/");
+    }
+
+    // Sends the offer to the customer: the status changes from forespoergsel to tilbud_sendt.
+    // If the seller has not saved a sales price, the suggested price is saved first.
+    // If the offer is already sent, the seller just goes back to the detail page.
+    private void sendOffer(Context ctx) {
+        try {
+            int id = Integer.parseInt(ctx.pathParam("id"));
+            Order order = OrderMapper.getOrderById(id, connectionPool);
+
+            if (!order.getStatus().equals("forespoergsel")) {
+                ctx.redirect("/seller/requests/" + id);
+                return;
+            }
+
+            if (order.getSalesPrice() == null) {
+                List<OrderLine> orderLines = OrderLineMapper.getOrderLines(id, connectionPool);
+                double costPrice = PriceCalculator.calculateCostPrice(orderLines);
+                double salesPrice = PriceCalculator.calculateSuggestedSalesPrice(costPrice);
+                OrderMapper.updateSalesPrice(id, salesPrice, connectionPool);
+            }
+
+            OrderMapper.updateOrderStatus(id, "tilbud_sendt", connectionPool);
+            ctx.redirect("/seller/requests/" + id);
+
+        } catch (NumberFormatException | DatabaseException e) {
+            ctx.redirect("/seller/requests");
+        }
     }
 }
