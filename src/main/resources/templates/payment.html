@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="da" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Betaling · Fog</title>
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/fragments.css">
+    <link rel="stylesheet" href="/css/order.css">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<nav class="breadcrumb">
+    <a href="/">⌂</a> / <a href="/offer/find">Mit tilbud</a> /
+    <span th:text="'Betaling af ordre #' + ${order.id}">Betaling af ordre #1042</span>
+</nav>
+
+<main>
+    <section class="offer">
+        <div class="drawing-placeholder">Tegning</div>
+
+        <div class="offer-info">
+            <h1>Betaling</h1>
+
+            <p class="error-message" th:if="${errorMessage}" th:text="${errorMessage}"></p>
+
+            <p class="offer-order"
+               th:text="'Ordre #' + ${order.id} + ' · ' + ${order.width} + ' × ' + ${order.length} + ' cm'">
+                Ordre #1042 · 600 × 780 cm
+            </p>
+
+            <p class="offer-price"
+               th:text="${#numbers.formatDecimal(order.salesPrice, 1, 'POINT', 0, 'COMMA')} + ',-'">19.990,-</p>
+            <p class="offer-note">Alle priser er inkl. moms. Betalingen er simuleret, så der trækkes ingen penge.</p>
+
+            <form class="offer-actions" method="post" th:action="@{/orders/{id}/payment(id=${order.id})}">
+                <button type="submit" class="button button-primary">Betal</button>
+            </form>
+        </div>
+    </section>
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

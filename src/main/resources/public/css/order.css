@@ -111,6 +111,11 @@
     max-width: 380px;
     font-size: 14px;
 }
+.offer-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 16px;
+}
 
 @media (max-width: 600px) {
     .offer {
