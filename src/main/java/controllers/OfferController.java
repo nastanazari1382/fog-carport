@@ -35,6 +35,7 @@ public class OfferController {
         String orderIdText = ctx.formParam("orderId");
         String email = ctx.formParam("email");
 
+
         // Guard clause: both fields must be filled in
         if (orderIdText == null || orderIdText.isBlank() || email == null || email.isBlank()) {
             showError(ctx, "Skriv både ordrenummer og email.", orderIdText, email);
@@ -51,6 +52,7 @@ public class OfferController {
             }
 
             ctx.attribute("order", order);
+            ctx.sessionAttribute("offerOrderId", order.getId());
             ctx.render("offer.html");
 
         } catch (NumberFormatException e) {

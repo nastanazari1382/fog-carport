@@ -199,7 +199,7 @@ public class OrderMapper {
     // Finds an order by its id, but only if the email belongs to the order's customer.
     // Returns null if the id and email do not match.
     public static Order getOrderByIdAndEmail(int id, String email, ConnectionPool connectionPool) throws DatabaseException {
-        String sql = "SELECT orders.id, orders.width, orders.length,orders.created_at orders.status, orders.sales_price, "
+        String sql = "SELECT orders.id, orders.width, orders.length,orders.created_at, orders.status, orders.sales_price, "
                 + "orders.customer_id, customer.name, customer.email, customer.phone "
                 + "FROM orders "
                 + "JOIN customer ON orders.customer_id = customer.id "
