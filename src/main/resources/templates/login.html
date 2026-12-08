@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="da" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Log ind · Fog</title>
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/fragments.css">
+    <link rel="stylesheet" href="/css/request-form.css">
+    <link rel="stylesheet" href="/css/seller.css">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="login-page">
+    <form class="request-form seller-login" method="post" action="/customer/login">
+        <h1>Log ind for at betale</h1>
+
+        <p class="error-message" th:if="${errorMessage}" th:text="${errorMessage}"></p>
+
+        <input type="hidden" name="orderId" th:value="${orderId}">
+
+        <div class="field">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" placeholder="mail@mail.dk" required th:value="${email}">
+        </div>
+
+        <div class="field">
+            <label for="password">Kodeord</label>
+            <input type="password" id="password" name="password" placeholder="********" required>
+        </div>
+
+        <button type="submit" class="button button-primary">Log ind</button>
+
+        <p>Har du ikke et kodeord?
+            <a th:href="@{/customer/register(orderId=${orderId})}">Opret bruger</a>
+        </p>
+    </form>
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>
