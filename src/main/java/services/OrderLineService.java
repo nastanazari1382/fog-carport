@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class OrderLineService {
+    //Todo: varenumre skal i databasen
     private static final String POST = "1001";
     private static final String BEAM = "2001";
     private static final String RAFTER = "3001";
