@@ -24,6 +24,12 @@
             <h2 class="card-title" th:text="${order.customer.name}">Karen Hansen</h2>
             <p class="card-muted" th:text="${order.customer.email} + ' · ' + ${order.customer.phone}">karen@mail.dk · 12345678</p>
             <p class="card-measures" th:text="${order.width} + ' × ' + ${order.length} + ' cm'">600 × 780 cm</p>
+            <span class=" status-badge" th:switch="${order.status}">
+                <span th:case="'forespoergsel'">Ny</span>
+                <span th:case="'tilbud_sendt'">Tilbud sendt</span>
+                <span th:case="'betalt'">Betalt</span>
+                <span th:case="'afvist'">Afvist</span>
+            </span>
         </section>
 
         <section class="card">
