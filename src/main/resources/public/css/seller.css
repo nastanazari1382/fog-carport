@@ -106,6 +106,17 @@ main h1 {
     font-size: 13px;
 }
 
+.status-badge {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 3px 10px;
+    border-radius: 10px;
+    background-color: #E6F1FB;
+    color: #0C447C;
+    font-size: 11px;
+    font-weight: 500;
+}
+
 .price-row {
     display: flex;
     justify-content: space-between;
