@@ -11,19 +11,14 @@ public class Order {
     private LocalDateTime createdAt;
     private Double salesPrice;
 
+    // A new order from the customer. The database gives it id, status and date.
     public Order(int width, int length, Customer customer) {
         this.width = width;
         this.length = length;
         this.customer = customer;
     }
 
-    public Order(int id, int width, int length, Customer customer, String status) {
-        this.id = id;
-        this.width = width;
-        this.length = length;
-        this.customer = customer;
-        this.status = status;
-    }
+
     public Order(int id, int width, int length, Customer customer, String status, LocalDateTime createdAt) {
         this.id = id;
         this.width = width;
@@ -33,7 +28,7 @@ public class Order {
         this.createdAt = createdAt;
     }
 
-
+    // An order read from the database
     public int getId() {
         return id;
     }

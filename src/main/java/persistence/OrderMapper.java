@@ -45,9 +45,9 @@ public class OrderMapper {
         throw new DatabaseException("Forespørgslen fik intet ordrenummer", null);
     }
 
-    // Reads one order and its customer by the order id. Throws DatabaseException if the order does not exist.
+    // Gets one order with its customer. Throws DatabaseException if it does not exist.
     public static Order getOrderById(int id, ConnectionPool connectionPool) throws DatabaseException {
-        String sql = "SELECT orders.id, orders.width, orders.length, orders.status, orders.sales_price, "
+        String sql = "SELECT orders.id, orders.width, orders.length, orders.status, orders.created_at, orders.sales_price, "
                 + "orders.customer_id, customer.name, customer.email, customer.phone "
                 + "FROM orders "
                 + "JOIN customer ON orders.customer_id = customer.id "
@@ -73,8 +73,10 @@ public class OrderMapper {
                         rs.getInt("width"),
                         rs.getInt("length"),
                         customer,
-                        rs.getString("status")
+                        rs.getString("status"),
+                        rs.getTimestamp("created_at").toLocalDateTime()
                 );
+
                 double salesPrice = rs.getDouble("sales_price");
                 if (!rs.wasNull()) {
                     order.setSalesPrice(salesPrice);
@@ -82,11 +84,11 @@ public class OrderMapper {
                 return order;
             }
 
+            throw new DatabaseException("Ordren med id " + id + " findes ikke", null);
+
         } catch (SQLException e) {
             throw new DatabaseException("Ordren kunne ikke hentes", e);
         }
-
-        throw new DatabaseException("Ordren med id " + id + " findes ikke", null);
     }
 
     // Reads all orders with their customer, newest first, so the seller can see all requests
@@ -197,7 +199,7 @@ public class OrderMapper {
     // Finds an order by its id, but only if the email belongs to the order's customer.
     // Returns null if the id and email do not match.
     public static Order getOrderByIdAndEmail(int id, String email, ConnectionPool connectionPool) throws DatabaseException {
-        String sql = "SELECT orders.id, orders.width, orders.length, orders.status, orders.sales_price, "
+        String sql = "SELECT orders.id, orders.width, orders.length,orders.created_at orders.status, orders.sales_price, "
                 + "orders.customer_id, customer.name, customer.email, customer.phone "
                 + "FROM orders "
                 + "JOIN customer ON orders.customer_id = customer.id "
@@ -224,7 +226,8 @@ public class OrderMapper {
                         rs.getInt("width"),
                         rs.getInt("length"),
                         customer,
-                        rs.getString("status")
+                        rs.getString("status"),
+                        rs.getTimestamp("created_at").toLocalDateTime()
                 );
                 double salesPrice = rs.getDouble("sales_price");
                 if (!rs.wasNull()) {

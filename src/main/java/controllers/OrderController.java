@@ -3,14 +3,19 @@ package controllers;
 import entities.Carport;
 import entities.Customer;
 import entities.Order;
+import entities.OrderLine;
 import exceptions.DatabaseException;
 import exceptions.OrderException;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import persistence.ConnectionPool;
 import persistence.CustomerMapper;
+import persistence.OrderLineMapper;
 import persistence.OrderMapper;
+import services.OrderLineService;
 import services.OrderService;
+
+import java.util.List;
 
 public class OrderController {
 
@@ -69,6 +74,9 @@ public class OrderController {
 
             Order order = new Order(carport.getWidth(), carport.getLength(), customer);
             int orderId = OrderMapper.createOrder(order, connectionPool);
+
+            List<OrderLine> orderLines = OrderLineService.createOrderLines(carport.getWidth(), carport.getLength(), connectionPool);
+            OrderLineMapper.createOrderLines(orderId, orderLines, connectionPool);
             ctx.sessionAttribute("orderId", orderId);
             ctx.redirect("/receipt");
 
