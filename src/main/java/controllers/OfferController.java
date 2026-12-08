@@ -1,5 +1,6 @@
 package controllers;
 
+import entities.Customer;
 import entities.Order;
 import exceptions.DatabaseException;
 import io.javalin.Javalin;
@@ -21,6 +22,8 @@ public class OfferController {
     public void addRoutes(Javalin app) {
         app.get("/offer/find", ctx -> showFindOffer(ctx));
         app.post("/offer/find", ctx -> findOffer(ctx));
+        app.post("/orders/{id}/reject", ctx -> rejectOffer(ctx));
+        app.post("/orders/{id}/pay", ctx -> payOffer(ctx));
     }
 
     // Shows the form where the customer types order number and email
@@ -68,5 +71,61 @@ public class OfferController {
         ctx.attribute("orderId", orderId);
         ctx.attribute("email", email);
         ctx.render("find-offer.html");
+    }
+
+    // Rejects the offer, if the order number and email match and the offer is sent
+    private void rejectOffer(Context ctx){
+        String email = ctx.formParam("email");
+
+        try {
+            int orderId = Integer.parseInt(ctx.pathParam("id"));
+
+            Order order = OrderMapper.getOrderByIdAndEmail(orderId, email, connectionPool);
+
+            if (order == null || !order.getStatus().equals("tilbud_sendt")) {
+                showError(ctx, NOT_FOUND, ctx.pathParam("id"), email);
+                return;
+            }
+
+            OrderMapper.updateOrderStatus(orderId, "afvist", connectionPool);
+
+            order = OrderMapper.getOrderByIdAndEmail(orderId, email, connectionPool);
+
+            ctx.attribute("order", order);
+            ctx.render("offer.html");
+
+        } catch (NumberFormatException e) {
+            showError(ctx, NOT_FOUND, ctx.pathParam("id"), email);
+        } catch (DatabaseException e) {
+            showError(ctx, "Noget gik galt. Prøv igen senere.", ctx.pathParam("id"), email);
+        }
+    }
+
+    private void payOffer(Context ctx){
+        String email = ctx.formParam("email");
+
+        try {
+            int orderId = Integer.parseInt(ctx.pathParam("id"));
+
+            Order order = OrderMapper.getOrderByIdAndEmail(orderId, email, connectionPool);
+
+            if (order == null || !order.getStatus().equals("tilbud_sendt")) {
+                showError(ctx, NOT_FOUND, ctx.pathParam("id"), email);
+                return;
+            }
+
+            Customer customer = ctx.sessionAttribute("customer");
+
+            if (customer == null){
+                ctx.redirect("/customer/register");
+            } else {
+                ctx.redirect("/orders/" + orderId + "/payment");
+            }
+
+        } catch (NumberFormatException e) {
+            showError(ctx, NOT_FOUND, ctx.pathParam("id"), email);
+        } catch (DatabaseException e) {
+            showError(ctx, "Noget gik galt. Prøv igen senere.", ctx.pathParam("id"), email);
+        }
     }
 }
