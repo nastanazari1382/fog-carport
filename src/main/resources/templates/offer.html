@@ -39,6 +39,23 @@
                 <p class="offer-note">Alle priser er inkl. moms</p>
             </th:block>
 
+            <div class="offer-actions" th:if="${order.status == 'tilbud_sendt'}">
+                <form method="post" th:action="@{/orders/{id}/pay(id=${order.id})}">
+                    <input type="hidden" name="email" th:value="${order.customer.email}">
+                    <button type="submit" class="button button-primary">Accepter og betal</button>
+                </form>
+                <form method="post" th:action="@{/orders/{id}/reject(id=${order.id})}">
+                    <input type="hidden" name="email" th:value="${order.customer.email}">
+                    <button type="submit" class="button">Afvis tilbud</button>
+                </form>
+            </div>
+
+            <p class="offer-paid" th:if="${order.status == 'betalt'}">
+                Tak for din betaling. Log ind for at se din stykliste.
+            </p>
+            <p class="offer-rejected" th:if="${order.status == 'afvist'}">
+                Du har afvist tilbuddet. Ring til os, hvis du vil have et nyt.
+            </p>
             <p class="offer-waiting" th:if="${order.status == 'forespoergsel'}">
                 Vi arbejder på dit tilbud. Du kan se prisen her, når en af vores fagfolk har sendt det.
             </p>
