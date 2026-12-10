@@ -144,19 +144,6 @@ public class CustomerController {
         ctx.redirect("/");
     }
 
-   /* //  if the customer came from an offer, go on to the payment. else go to the front page
-    private void redirectAfterLogin(Context ctx) {
-        Integer orderId = ctx.sessionAttribute("offerOrderId");
-
-        if (orderId != null) {
-            ctx.redirect("/orders/" + orderId + "/payment");
-        } else {
-            ctx.redirect("/");
-        }
-    }
-
-    */
-
     // After login the customer goes to the payment if the offer is waiting to be paid,
     // and otherwise to the order itself, where the order lines are shown when it is paid
     private void redirectAfterLogin(Context ctx) {
