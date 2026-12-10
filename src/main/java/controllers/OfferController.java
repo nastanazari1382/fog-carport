@@ -24,6 +24,8 @@ public class OfferController {
         app.post("/offer/find", ctx -> findOffer(ctx));
         app.post("/orders/{id}/reject", ctx -> rejectOffer(ctx));
         app.post("/orders/{id}/pay", ctx -> payOffer(ctx));
+        app.get("/orders/{id}/payment", ctx -> showPayment(ctx));
+        app.post("/orders/{id}/payment", ctx -> pay(ctx));
     }
 
     // Shows the form where the customer types order number and email
@@ -126,6 +128,74 @@ public class OfferController {
             showError(ctx, NOT_FOUND, ctx.pathParam("id"), email);
         } catch (DatabaseException e) {
             showError(ctx, "Noget gik galt. Prøv igen senere.", ctx.pathParam("id"), email);
+        }
+    }
+
+    // Shows the payment page, if the order belongs to the logged in customer and the offer is sent
+    private void showPayment(Context ctx){
+        Customer customer = ctx.sessionAttribute("customer");
+
+        // The customer must be logged in to pay
+        if (customer == null){
+            ctx.redirect("/customer/login");
+            return;
+        }
+
+        try {
+            int orderId = Integer.parseInt(ctx.pathParam("id"));
+            Order order = OrderMapper.getOrderById(orderId, connectionPool);
+
+            //the order must belong to the logged in customer, and the offer must be sent
+            boolean notOwner = order.getCustomer().getId() != customer.getId();
+            boolean notSent = !order.getStatus().equals("tilbud_sendt");
+
+            if (notOwner || notSent) {
+                ctx.redirect("/offer/find");
+                return;
+            }
+
+            ctx.attribute("order", order);
+            ctx.render("payment.html");
+
+        } catch (NumberFormatException | DatabaseException e) {
+            // Wrong order number in the address, or the order does not exist
+            ctx.redirect("/offer/find");
+        }
+    }
+
+    // sets the status to paid, if the order belongs to the logged in customer
+    private void pay(Context ctx){
+        Customer customer = ctx.sessionAttribute("customer");
+
+        // The customer must be logged in to pay
+        if (customer == null){
+            ctx.redirect("/customer/login");
+            return;
+        }
+
+        try {
+            int orderId = Integer.parseInt(ctx.pathParam("id"));
+            Order order = OrderMapper.getOrderById(orderId, connectionPool);
+
+            //the order must belong to the logged in customer, and the offer must be sent
+            boolean notOwner = order.getCustomer().getId() != customer.getId();
+            boolean notSent = !order.getStatus().equals("tilbud_sendt");
+
+            if (notOwner || notSent) {
+                ctx.redirect("/offer/find");
+                return;
+            }
+
+            OrderMapper.updateOrderStatus(orderId, "betalt", connectionPool);
+
+            // Get the order again, so the page shows the new status
+            order = OrderMapper.getOrderById(orderId, connectionPool);
+            ctx.attribute("order", order);
+            ctx.render("offer.html");
+
+        } catch (NumberFormatException | DatabaseException e) {
+            // Wrong order number in the address, or the order does not exist
+            ctx.redirect("/offer/find");
         }
     }
 }

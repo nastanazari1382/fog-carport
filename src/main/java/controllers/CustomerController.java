@@ -81,7 +81,7 @@ public class CustomerController {
             }
 
             ctx.sessionAttribute("customer", customer);
-            ctx.redirect("/");
+            redirectAfterLogin(ctx);
 
         } catch (DatabaseException e) {
             ctx.attribute("errorMessage", "Noget gik galt. Prøv igen senere.");
@@ -122,7 +122,7 @@ public class CustomerController {
             }
 
             ctx.sessionAttribute("customer", customer);
-            ctx.redirect("/");
+            redirectAfterLogin(ctx);
 
         } catch (DatabaseException e) {
             ctx.attribute("errorMessage", "Noget gik galt. Prøv igen senere.");
@@ -134,5 +134,16 @@ public class CustomerController {
     private void logout(Context ctx) {
         ctx.req().getSession().invalidate();
         ctx.redirect("/");
+    }
+
+    //  if the customer came from an offer, go on to the payment. else go to the front page
+    private void redirectAfterLogin(Context ctx) {
+        Integer orderId = ctx.sessionAttribute("offerOrderId");
+
+        if (orderId != null) {
+            ctx.redirect("/orders/" + orderId + "/payment");
+        } else {
+            ctx.redirect("/");
+        }
     }
 }
