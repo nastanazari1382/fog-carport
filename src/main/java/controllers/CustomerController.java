@@ -2,14 +2,20 @@ package controllers;
 
 import entities.Customer;
 import entities.Order;
+import entities.OrderLine;
 import exceptions.DatabaseException;
 import exceptions.OrderException;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
+import org.jetbrains.annotations.NotNull;
 import persistence.ConnectionPool;
 import persistence.CustomerMapper;
+import persistence.OrderLineMapper;
 import persistence.OrderMapper;
 import services.CustomerService;
+import services.OrderService;
+
+import java.util.List;
 
 // The customer's login: choose a password when paying, log in and log out (US-3)
 public class CustomerController {
@@ -26,6 +32,8 @@ public class CustomerController {
         app.get("/customer/login", ctx -> showLogin(ctx));
         app.post("/customer/login", ctx -> login(ctx));
         app.get("/customer/logout", ctx -> logout(ctx));
+        app.get("/customer/orders", ctx -> showMyOrders(ctx));
+        app.get("/customer/orders/{id}", ctx -> showMyOrder(ctx));
     }
 
     // Shows the page where the customer chooses a password, with the email from the order
@@ -136,7 +144,7 @@ public class CustomerController {
         ctx.redirect("/");
     }
 
-    //  if the customer came from an offer, go on to the payment. else go to the front page
+   /* //  if the customer came from an offer, go on to the payment. else go to the front page
     private void redirectAfterLogin(Context ctx) {
         Integer orderId = ctx.sessionAttribute("offerOrderId");
 
@@ -144,6 +152,83 @@ public class CustomerController {
             ctx.redirect("/orders/" + orderId + "/payment");
         } else {
             ctx.redirect("/");
+        }
+    }
+
+    */
+
+    // After login the customer goes to the payment if the offer is waiting to be paid,
+    // and otherwise to the order itself, where the order lines are shown when it is paid
+    private void redirectAfterLogin(Context ctx) {
+        Integer orderId = ctx.sessionAttribute("offerOrderId");
+
+        if (orderId == null) {
+            ctx.redirect("/customer/orders");
+            return;
+        }
+
+        try {
+            Order order = OrderMapper.getOrderById(orderId, connectionPool);
+
+            if (order.getStatus().equals("tilbud_sendt")) {
+                ctx.redirect("/orders/" + orderId + "/payment");
+            } else {
+                ctx.redirect("/customer/orders/" + orderId);
+            }
+
+        } catch (DatabaseException e) {
+            ctx.redirect("/customer/orders");
+        }
+    }
+
+    // Shows the logged in customer's own orders
+    private void showMyOrders(Context ctx) {
+        Customer customer = ctx.sessionAttribute("customer");
+        if (customer == null) {
+            ctx.redirect("/customer/login");
+            return;
+        }
+
+        try {
+            List<Order> orders = OrderMapper.getOrdersByCustomerId(customer.getId(), connectionPool);
+            ctx.attribute("orders", orders);
+            ctx.render("my-orders.html");
+
+        } catch (DatabaseException e) {
+            ctx.attribute("errorMessage", "Dine ordrer kunne ikke hentes. Prøv igen senere.");
+            ctx.render("my-orders.html");
+        }
+    }
+
+    // Shows one of the customer's orders. The order lines are only sent when the order is paid
+    private void showMyOrder(Context ctx) {
+        Customer customer = ctx.sessionAttribute("customer");
+        if (customer == null) {
+            ctx.redirect("/customer/login");
+            return;
+        }
+
+        try {
+            int orderId = Integer.parseInt(ctx.pathParam("id"));
+            Order order = OrderMapper.getOrderById(orderId, connectionPool);
+
+            // A customer can only open their own orders
+            if (order.getCustomer().getId() != customer.getId()) {
+                ctx.redirect("/customer/orders");
+                return;
+            }
+
+            ctx.attribute("order", order);
+
+            if (OrderService.canSeeOrderLines(order, customer)) {
+                List<OrderLine> orderLines = OrderLineMapper.getOrderLines(orderId, connectionPool);
+                ctx.attribute("orderLines", orderLines);
+            }
+
+            ctx.render("offer.html");
+
+        } catch (NumberFormatException | DatabaseException e) {
+            ctx.redirect("/customer/orders");
         }
     }
 }

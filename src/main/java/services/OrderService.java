@@ -1,5 +1,7 @@
 package services;
 
+import entities.Customer;
+import entities.Order;
 import exceptions.OrderException;
 
 
@@ -49,5 +51,15 @@ public class OrderService {
             throw new OrderException("Salgsprisen skal være over 0 kr.");
         }
         return salesPrice;
+    }
+
+    // The customer can only see the order lines when logged in as the owner and the order is paid
+    public static boolean canSeeOrderLines(Order order, Customer customer) {
+        if (customer == null) {
+            return false;
+        }
+        boolean isOwner = order.getCustomer().getId() == customer.getId();
+        boolean isPaid = order.getStatus().equals("betalt");
+        return isOwner && isPaid;
     }
 }
