@@ -13,7 +13,9 @@
 <div th:replace="~{fragments/navbar :: navbar}"></div>
 
 <nav class="breadcrumb">
-    <a href="/">⌂</a> / <a href="/offer/find">Mit tilbud</a> /
+    <a href="/">⌂</a> /
+    <a href="/offer/find" th:if="${session.customer == null}">Mit tilbud</a>
+    <a href="/customer/orders" th:if="${session.customer != null}">Mine ordrer</a> /
     <span th:text="'Ordre #' + ${order.id}">Ordre #1042</span>
 </nav>
 

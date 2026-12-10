@@ -53,6 +53,9 @@ public class OrderController {
         }
         ctx.attribute("carport", carport);
 
+        // A logged in customer is taken from the session, so we do not trust the form
+        Customer customer = ctx.sessionAttribute("customer");
+
         String name = ctx.formParam("name");
         String email = ctx.formParam("email");
         String phone = ctx.formParam("phone");
@@ -61,15 +64,17 @@ public class OrderController {
         ctx.attribute("email", email);
         ctx.attribute("phone", phone);
         try {
-            OrderService.validateContact(name, email, phone);
-            phone = OrderService.validatePhone(phone);
-
-            // Finds the customer by email, or creates a new customer the first time
-            Customer customer = CustomerMapper.getCustomerByEmail(email, connectionPool);
+            // Not logged in: validate the form, then find the customer by email or create her the first time
             if (customer == null) {
-                Customer newCustomer = new Customer(name, email, phone);
-                int customerId = CustomerMapper.createCustomer(newCustomer, connectionPool);
-                customer = new Customer(customerId, name, email, phone);
+                OrderService.validateContact(name, email, phone);
+                phone = OrderService.validatePhone(phone);
+
+                customer = CustomerMapper.getCustomerByEmail(email, connectionPool);
+                if (customer == null) {
+                    Customer newCustomer = new Customer(name, email, phone);
+                    int customerId = CustomerMapper.createCustomer(newCustomer, connectionPool);
+                    customer = new Customer(customerId, name, email, phone);
+                }
             }
 
             Order order = new Order(carport.getWidth(), carport.getLength(), customer);

@@ -28,18 +28,27 @@
 
             <p class="error-message" th:if="${errorMessage}" th:text="${errorMessage}"></p>
 
-            <div class="field">
-                <label for="name">Navn</label>
-                <input type="text" id="name" name="name" placeholder="Karen Hansen" th:value="${name}">
-            </div>
-            <div class="field">
-                <label for="email">Email</label>
-                <input type="email" id="email" name="email" placeholder="karen@mail.dk" th:value="${email}">
-            </div>
-            <div class="field">
-                <label for="phone">Telefon</label>
-                <input type="tel" id="phone" name="phone" placeholder="12 34 56 78" th:value="${phone}">
-            </div>
+            <!-- Logged in: the backend uses the customer from the session, so she does not type her details again -->
+            <p th:if="${session.customer != null}"
+               th:text="'Du bestiller som ' + ${session.customer.name} + ' (' + ${session.customer.email} + ')'">
+                Du bestiller som Karen Hansen (karen@mail.dk)
+            </p>
+
+            <!-- Not logged in: the customer types her details -->
+            <th:block th:if="${session.customer == null}">
+                <div class="field">
+                    <label for="name">Navn</label>
+                    <input type="text" id="name" name="name" placeholder="Karen Hansen" th:value="${name}">
+                </div>
+                <div class="field">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" placeholder="karen@mail.dk" th:value="${email}">
+                </div>
+                <div class="field">
+                    <label for="phone">Telefon</label>
+                    <input type="tel" id="phone" name="phone" placeholder="12 34 56 78" th:value="${phone}">
+                </div>
+            </th:block>
 
             <button type="submit" class="button button-primary">Send forespørgsel</button>
         </form>
