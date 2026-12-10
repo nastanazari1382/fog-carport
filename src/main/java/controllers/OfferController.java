@@ -199,10 +199,8 @@ public class OfferController {
 
             OrderMapper.updateOrderStatus(orderId, "betalt", connectionPool);
 
-            // Get the order again, so the page shows the new status
-            order = OrderMapper.getOrderById(orderId, connectionPool);
-            ctx.attribute("order", order);
-            ctx.render("offer.html");
+            // The customer goes straight to the order, where the order lines are shown now it is paid
+            ctx.redirect("/customer/orders/" + orderId);
 
         } catch (NumberFormatException | DatabaseException e) {
             // Wrong order number in the address, or the order does not exist
