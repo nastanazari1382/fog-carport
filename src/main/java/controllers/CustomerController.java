@@ -2,14 +2,20 @@ package controllers;
 
 import entities.Customer;
 import entities.Order;
+import entities.OrderLine;
 import exceptions.DatabaseException;
 import exceptions.OrderException;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
+import org.jetbrains.annotations.NotNull;
 import persistence.ConnectionPool;
 import persistence.CustomerMapper;
+import persistence.OrderLineMapper;
 import persistence.OrderMapper;
 import services.CustomerService;
+import services.OrderService;
+
+import java.util.List;
 
 // The customer's login: choose a password when paying, log in and log out (US-3)
 public class CustomerController {
@@ -26,6 +32,7 @@ public class CustomerController {
         app.get("/customer/login", ctx -> showLogin(ctx));
         app.post("/customer/login", ctx -> login(ctx));
         app.get("/customer/logout", ctx -> logout(ctx));
+        app.get("/orders/{id}/order-lines", ctx -> showOrderLines(ctx));
     }
 
     // Shows the page where the customer chooses a password, with the email from the order
@@ -143,6 +150,32 @@ public class CustomerController {
         if (orderId != null) {
             ctx.redirect("/orders/" + orderId + "/payment");
         } else {
+            ctx.redirect("/");
+        }
+    }
+    // Shows the order lines, but only to the customer who owns the order, and only when it is paid
+    private void showOrderLines(Context ctx) {
+        Customer customer = ctx.sessionAttribute("customer");
+        if (customer == null) {
+            ctx.redirect("/customer/login");
+            return;
+        }
+
+        try {
+            int orderId = Integer.parseInt(ctx.pathParam("id"));
+            Order order = OrderMapper.getOrderById(orderId, connectionPool);
+
+            if (!OrderService.canSeeOrderLines(order, customer)) {
+                ctx.redirect("/");
+                return;
+            }
+
+            List<OrderLine> orderLines = OrderLineMapper.getOrderLines(orderId, connectionPool);
+            ctx.attribute("order", order);
+            ctx.attribute("orderLines", orderLines);
+            ctx.render("order-lines.html");
+
+        } catch (NumberFormatException | DatabaseException e) {
             ctx.redirect("/");
         }
     }
