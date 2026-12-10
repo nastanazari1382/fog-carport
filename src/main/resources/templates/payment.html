@@ -12,13 +12,13 @@
 <div th:replace="~{fragments/navbar :: navbar}"></div>
 
 <nav class="breadcrumb">
-    <a href="/">⌂</a> / <a href="/offer/find">Mit tilbud</a> /
+    <a href="/">⌂</a> / <a href="/customer/orders">Mine ordrer</a> /
     <span th:text="'Betaling af ordre #' + ${order.id}">Betaling af ordre #1042</span>
 </nav>
 
 <main>
     <section class="offer">
-        <div class="drawing-placeholder">Tegning</div>
+        <img src="/images/carport.webp" alt="Carport med fladt tag" class="hero-image">
 
         <div class="offer-info">
             <h1>Betaling</h1>

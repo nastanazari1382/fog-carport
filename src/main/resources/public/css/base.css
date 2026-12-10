@@ -62,3 +62,10 @@ main {
 .button:hover {
     opacity: 0.85;
 }
+/* The carport picture is used on the front page, the request form, the offer and the payment page */
+.hero-image {
+    flex: 1;
+    width: 100%;
+    max-width: 460px;
+    border-radius: 4px;
+}
