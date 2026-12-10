@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="/css/base.css">
     <link rel="stylesheet" href="/css/fragments.css">
     <link rel="stylesheet" href="/css/order.css">
+    <link rel="stylesheet" href="/css/seller.css">
 </head>
 <body>
 <div th:replace="~{fragments/navbar :: navbar}"></div>
@@ -51,7 +52,7 @@
             </div>
 
             <p class="offer-paid" th:if="${order.status == 'betalt'}">
-                Tak for din betaling. Du kan snart se din stykliste her.
+                Tak for din betaling. Din stykliste står nedenfor.
             </p>
             <p class="offer-rejected" th:if="${order.status == 'afvist'}">
                 Du har afvist tilbuddet. Ring til os, hvis du vil have et nyt.
@@ -60,6 +61,27 @@
                 Vi arbejder på dit tilbud. Du kan se prisen her, når en af vores fagfolk har sendt det.
             </p>
         </div>
+    </section>
+
+    <!-- US-9: the bill of materials. The backend only sends orderLines when the customer owns the order and has paid -->
+    <section class="offer-bom" th:if="${orderLines != null}">
+        <h2 class="bom-title">Din stykliste</h2>
+        <table class="bom">
+            <thead>
+            <tr>
+                <th>Materiale</th>
+                <th>Længde</th>
+                <th>Antal</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="line : ${orderLines}">
+                <td th:text="${line.variant.name}">97x97 mm trykimp. stolpe</td>
+                <td th:text="${line.variant.length != null} ? ${line.variant.length} + ' cm' : '–'">300 cm</td>
+                <td th:text="${line.quantity} + ' ' + ${line.variant.unit}">8 stk</td>
+            </tr>
+            </tbody>
+        </table>
     </section>
 </main>
 
