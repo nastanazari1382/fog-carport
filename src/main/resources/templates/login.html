@@ -14,7 +14,7 @@
 
 <main class="login-page">
     <form class="request-form seller-login" method="post" action="/customer/login">
-        <h1>Log ind for at betale</h1>
+        <h1 th:text="${orderId != null} ? 'Log ind for at betale' : 'Log ind'">Log ind</h1>
 
         <p class="error-message" th:if="${errorMessage}" th:text="${errorMessage}"></p>
 
@@ -32,9 +32,10 @@
 
         <button type="submit" class="button button-primary">Log ind</button>
 
-        <p>Har du ikke et kodeord?
+        <p th:if="${orderId != null}">Har du ikke et kodeord?
             <a th:href="@{/customer/register(orderId=${orderId})}">Opret bruger</a>
         </p>
+        <p>Er du sælger hos Fog? <a href="/seller/login">Log ind her</a></p>
     </form>
 </main>
 
