@@ -199,4 +199,39 @@ class OrderMapperTest {
         assertThrows(DatabaseException.class,
                 () -> OrderMapper.updateSalesPrice(-1, 12500.00, connectionPool));
     }
+
+    // The right order number and email should give the order with its customer
+    @Test
+    void getOrderByIdAndEmailReturnsOrder() throws Exception {
+        int id = OrderMapper.createOrder(new Order(600, 780, customer), connectionPool);
+
+        Order order = OrderMapper.getOrderByIdAndEmail(id, "anna@mail.dk", connectionPool);
+
+        assertNotNull(order);
+        assertEquals(id, order.getId());
+        assertEquals(600, order.getWidth());
+        assertEquals(780, order.getLength());
+        assertEquals("forespoergsel", order.getStatus());
+        assertEquals("Anna Jensen", order.getCustomer().getName());
+    }
+
+    // The email should be found even if the customer types it with capital letters
+    @Test
+    void getOrderByIdAndEmailIgnoresCase() throws Exception {
+        int id = OrderMapper.createOrder(new Order(600, 780, customer), connectionPool);
+
+        Order order = OrderMapper.getOrderByIdAndEmail(id, "Anna@Mail.DK", connectionPool);
+
+        assertNotNull(order);
+    }
+
+    // A wrong email should give null, so a stranger cannot see the order
+    @Test
+    void getOrderByIdAndEmailWrongEmail() throws Exception {
+        int id = OrderMapper.createOrder(new Order(600, 780, customer), connectionPool);
+
+        Order order = OrderMapper.getOrderByIdAndEmail(id, "fremmed@mail.dk", connectionPool);
+
+        assertNull(order);
+    }
 }
