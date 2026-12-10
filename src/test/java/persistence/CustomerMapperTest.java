@@ -56,4 +56,29 @@ class CustomerMapperTest {
 
         assertNull(customer);
     }
+
+    // A customer without a password can get one, and can then log in with it
+    @Test
+    void setPasswordAndLogin() throws Exception {
+        int id = CustomerMapper.createCustomer(new Customer("Anna Jensen", "anna@mail.dk", "12345678"), connectionPool);
+
+        boolean saved = CustomerMapper.setPassword(id, "hemmelig123", connectionPool);
+        Customer customer = CustomerMapper.login("anna@mail.dk", "hemmelig123", connectionPool);
+
+        assertTrue(saved);
+        assertNotNull(customer);
+        assertEquals(id, customer.getId());
+    }
+
+    // A customer who already has a password cannot get a new one
+    @Test
+    void setPasswordOnlyOnce() throws Exception {
+        int id = CustomerMapper.createCustomer(new Customer("Anna Jensen", "anna@mail.dk", "12345678"), connectionPool);
+        CustomerMapper.setPassword(id, "hemmelig123", connectionPool);
+
+        boolean savedAgain = CustomerMapper.setPassword(id, "andetkodeord", connectionPool);
+
+        assertFalse(savedAgain);
+        assertNotNull(CustomerMapper.login("anna@mail.dk", "hemmelig123", connectionPool));
+    }
 }
