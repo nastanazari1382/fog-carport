@@ -51,8 +51,12 @@
                 </form>
             </div>
 
-            <p class="offer-paid" th:if="${order.status == 'betalt'}">
+
+            <p class="offer-paid" th:if="${order.status == 'betalt' and orderLines != null}">
                 Tak for din betaling. Din stykliste står nedenfor.
+            </p>
+            <p class="offer-paid" th:if="${order.status == 'betalt' and orderLines == null}">
+                Tak for din betaling. <a href="/customer/login">Log ind</a> for at se din stykliste.
             </p>
             <p class="offer-rejected" th:if="${order.status == 'afvist'}">
                 Du har afvist tilbuddet. Ring til os, hvis du vil have et nyt.

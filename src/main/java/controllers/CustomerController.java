@@ -32,7 +32,8 @@ public class CustomerController {
         app.get("/customer/login", ctx -> showLogin(ctx));
         app.post("/customer/login", ctx -> login(ctx));
         app.get("/customer/logout", ctx -> logout(ctx));
-        app.get("/orders/{id}/order-lines", ctx -> showOrderLines(ctx));
+        app.get("/customer/orders", ctx -> showMyOrders(ctx));
+        app.get("/customer/orders/{id}", ctx -> showMyOrder(ctx));
     }
 
     // Shows the page where the customer chooses a password, with the email from the order
@@ -143,7 +144,7 @@ public class CustomerController {
         ctx.redirect("/");
     }
 
-    //  if the customer came from an offer, go on to the payment. else go to the front page
+   /* //  if the customer came from an offer, go on to the payment. else go to the front page
     private void redirectAfterLogin(Context ctx) {
         Integer orderId = ctx.sessionAttribute("offerOrderId");
 
@@ -153,8 +154,54 @@ public class CustomerController {
             ctx.redirect("/");
         }
     }
-    // Shows the order lines, but only to the customer who owns the order, and only when it is paid
-    private void showOrderLines(Context ctx) {
+
+    */
+
+    // After login the customer goes to the payment if the offer is waiting to be paid,
+    // and otherwise to the order itself, where the order lines are shown when it is paid
+    private void redirectAfterLogin(Context ctx) {
+        Integer orderId = ctx.sessionAttribute("offerOrderId");
+
+        if (orderId == null) {
+            ctx.redirect("/customer/orders");
+            return;
+        }
+
+        try {
+            Order order = OrderMapper.getOrderById(orderId, connectionPool);
+
+            if (order.getStatus().equals("tilbud_sendt")) {
+                ctx.redirect("/orders/" + orderId + "/payment");
+            } else {
+                ctx.redirect("/customer/orders/" + orderId);
+            }
+
+        } catch (DatabaseException e) {
+            ctx.redirect("/customer/orders");
+        }
+    }
+
+    // Shows the logged in customer's own orders
+    private void showMyOrders(Context ctx) {
+        Customer customer = ctx.sessionAttribute("customer");
+        if (customer == null) {
+            ctx.redirect("/customer/login");
+            return;
+        }
+
+        try {
+            List<Order> orders = OrderMapper.getOrdersByCustomerId(customer.getId(), connectionPool);
+            ctx.attribute("orders", orders);
+            ctx.render("my-orders.html");
+
+        } catch (DatabaseException e) {
+            ctx.attribute("errorMessage", "Dine ordrer kunne ikke hentes. Prøv igen senere.");
+            ctx.render("my-orders.html");
+        }
+    }
+
+    // Shows one of the customer's orders. The order lines are only sent when the order is paid
+    private void showMyOrder(Context ctx) {
         Customer customer = ctx.sessionAttribute("customer");
         if (customer == null) {
             ctx.redirect("/customer/login");
@@ -165,18 +212,23 @@ public class CustomerController {
             int orderId = Integer.parseInt(ctx.pathParam("id"));
             Order order = OrderMapper.getOrderById(orderId, connectionPool);
 
-            if (!OrderService.canSeeOrderLines(order, customer)) {
-                ctx.redirect("/");
+            // A customer can only open their own orders
+            if (order.getCustomer().getId() != customer.getId()) {
+                ctx.redirect("/customer/orders");
                 return;
             }
 
-            List<OrderLine> orderLines = OrderLineMapper.getOrderLines(orderId, connectionPool);
             ctx.attribute("order", order);
-            ctx.attribute("orderLines", orderLines);
-            ctx.render("order-lines.html");
+
+            if (OrderService.canSeeOrderLines(order, customer)) {
+                List<OrderLine> orderLines = OrderLineMapper.getOrderLines(orderId, connectionPool);
+                ctx.attribute("orderLines", orderLines);
+            }
+
+            ctx.render("offer.html");
 
         } catch (NumberFormatException | DatabaseException e) {
-            ctx.redirect("/");
+            ctx.redirect("/customer/orders");
         }
     }
 }

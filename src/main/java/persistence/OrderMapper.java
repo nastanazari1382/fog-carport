@@ -243,4 +243,53 @@ public class OrderMapper {
         // No order with this id and email: the customer typed something wrong, so we return null
         return null;
     }
+
+    // Gets the orders of one customer, newest first. Returns an empty list if there are none
+    public static List<Order> getOrdersByCustomerId(int customerId, ConnectionPool connectionPool) throws DatabaseException {
+        String sql = "SELECT orders.id, orders.width, orders.length, orders.status, orders.created_at, orders.sales_price, "
+                + "orders.customer_id, customer.name, customer.email, customer.phone "
+                + "FROM orders "
+                + "JOIN customer ON orders.customer_id = customer.id "
+                + "WHERE orders.customer_id = ? "
+                + "ORDER BY orders.created_at DESC";
+
+        List<Order> orders = new ArrayList<>();
+
+        try (Connection connection = connectionPool.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql)) {
+
+            ps.setInt(1, customerId);
+            ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+                Customer customer = new Customer(
+                        rs.getInt("customer_id"),
+                        rs.getString("name"),
+                        rs.getString("email"),
+                        rs.getString("phone")
+                );
+
+                Order order = new Order(
+                        rs.getInt("id"),
+                        rs.getInt("width"),
+                        rs.getInt("length"),
+                        customer,
+                        rs.getString("status"),
+                        rs.getTimestamp("created_at").toLocalDateTime()
+                );
+
+                double salesPrice = rs.getDouble("sales_price");
+                if (!rs.wasNull()) {
+                    order.setSalesPrice(salesPrice);
+                }
+
+                orders.add(order);
+            }
+
+        } catch (SQLException e) {
+            throw new DatabaseException("Ordrerne kunne ikke hentes", e);
+        }
+
+        return orders;
+    }
 }

@@ -6,7 +6,9 @@ import exceptions.DatabaseException;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import persistence.ConnectionPool;
+import persistence.OrderLineMapper;
 import persistence.OrderMapper;
+import services.OrderService;
 
 // The customer's side of US-7: find an offer with order number and email
 public class OfferController {
@@ -58,6 +60,15 @@ public class OfferController {
 
             ctx.attribute("order", order);
             ctx.sessionAttribute("offerOrderId", order.getId());
+            ctx.attribute("order", order);
+            ctx.sessionAttribute("offerOrderId", order.getId());
+
+            Customer customer = ctx.sessionAttribute("customer");
+            if (OrderService.canSeeOrderLines(order, customer)) {
+                ctx.attribute("orderLines", OrderLineMapper.getOrderLines(order.getId(), connectionPool));
+            }
+
+            ctx.render("offer.html");
             ctx.render("offer.html");
 
         } catch (NumberFormatException e) {
