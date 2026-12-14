@@ -32,3 +32,9 @@
     font-weight: 700;
     color: var(--fog-blue);
 }
+.receipt .receipt-remember {
+    margin-top: -4px;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--fog-blue);
+}
