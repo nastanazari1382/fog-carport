@@ -140,6 +140,7 @@ class OrderMapperTest {
         // Assert
         assertThrows(DatabaseException.class, () -> OrderMapper.getOrderById(id, connectionPool));
     }
+
     // All orders should be returned with their customer, and the newest should be first
     @Test
     void getAllOrdersNewestFirst() throws Exception {

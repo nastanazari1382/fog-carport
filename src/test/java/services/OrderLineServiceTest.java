@@ -10,7 +10,7 @@ import java.sql.Connection;
 import java.sql.Statement;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class OrderLineServiceTest {
 

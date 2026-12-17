@@ -33,6 +33,7 @@ public class OrderService {
         }
         return cleanPhone;
     }
+
     // Turns the seller's text into a price. Allows spaces and a comma as decimal sign.
 // Throws OrderException if the price is not a number or is 0 or below.
     public static double parseSalesPrice(String text) {

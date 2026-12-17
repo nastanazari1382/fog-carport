@@ -29,7 +29,8 @@
                     <div class="form-field">
                         <label for="length">Længde</label>
                         <select id="length" name="length">
-                            <option th:each="length : ${lengths}" th:value="${length}" th:text="${length} + ' cm'"></option>
+                            <option th:each="length : ${lengths}" th:value="${length}"
+                                    th:text="${length} + ' cm'"></option>
                         </select>
                     </div>
                 </div>
@@ -37,7 +38,8 @@
             </form>
         </div>
 
-        <svg class="configurator-drawing" viewBox="0 0 400 320" role="img" aria-label="Carport set ovenfra med bredde og længde">
+        <svg class="configurator-drawing" viewBox="0 0 400 320" role="img"
+             aria-label="Carport set ovenfra med bredde og længde">
             <defs>
                 <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5"
                         markerWidth="6" markerHeight="6" orient="auto-start-reverse">
@@ -74,7 +76,8 @@
             <line x1="36" y1="30" x2="36" y2="250" stroke="#5F5E5A"
                   marker-start="url(#arrow)" marker-end="url(#arrow)"/>
             <text x="20" y="140" text-anchor="middle" font-size="14" fill="#1D1D1B"
-                  transform="rotate(-90 20 140)">Bredde</text>
+                  transform="rotate(-90 20 140)">Bredde
+            </text>
         </svg>
     </section>
 </main>
