@@ -1,0 +1,200 @@
+---
+title: Klassediagram - Fog carport (main, 15. dec 2026)
+---
+classDiagram
+    direction TB
+    namespace controllers {
+        class MainController {
+            +addRoutes(app: Javalin)
+            -index(ctx)
+        }
+        class CarportController {
+            +addRoutes(app: Javalin)
+            -showForm(ctx)
+            -chooseMeasurements(ctx)
+            -showOverview(ctx)
+        }
+        class OrderController {
+            +addRoutes(app: Javalin)
+            -showRequestForm(ctx)
+            -sendRequest(ctx)
+            -showReceipt(ctx)
+        }
+        class SellerController {
+            +addRoutes(app: Javalin)
+            -showLogin(ctx)
+            -login(ctx)
+            -logout(ctx)
+            -checkSeller(ctx)
+            -showRequests(ctx)
+            -showRequest(ctx)
+            -renderRequest(ctx, id)
+            -updatePrice(ctx)
+            -sendOffer(ctx)
+        }
+        class OfferController {
+            +addRoutes(app: Javalin)
+            -showFindOffer(ctx)
+            -findOffer(ctx)
+            -showError(ctx, message, ...)
+            -rejectOffer(ctx)
+            -payOffer(ctx)
+            -showPayment(ctx)
+            -pay(ctx)
+        }
+        class CustomerController {
+            +addRoutes(app: Javalin)
+            -showRegister(ctx)
+            -register(ctx)
+            -showLogin(ctx)
+            -login(ctx)
+            -logout(ctx)
+            -redirectAfterLogin(ctx)
+            -showMyOrders(ctx)
+            -showMyOrder(ctx)
+        }
+    }
+    namespace services {
+        class CarportCalculator {
+            +validate(width, length)
+            +getWidthOptions() List~Integer~
+            +getLengthOptions() List~Integer~
+            +calculatePosts(length) int
+            +calculateBeams(length) int
+            +calculateRafters(length) int
+            +calculateFascia(width, length) int
+            +calculateRoofPanels(width, length) int
+            +calculateScrewPacks(width, length) int
+        }
+        class OrderLineService {
+            +createOrderLines(width, length, pool) List~OrderLine~
+            -createLine(itemNumber, quantity, description, pool) OrderLine
+        }
+        class PriceCalculator {
+            +calculateCostPrice(lines) double
+            +calculateSuggestedSalesPrice( costPrice) double
+            +calculateMargin(costPrice, salesPrice) double
+        }
+        class OrderService {
+            +validateContact(name, email, phone)
+            +validatePhone(phone) String
+            +parseSalesPrice(text) double
+            +canSeeOrderLines(order, customer) boolean
+        }
+        class CustomerService {
+            +validatePassword(password, passwordRepeat)
+        }
+        class PasswordUtil {
+            +hashPassword(plain) String
+            +checkPassword(plain, hash) boolean
+        }
+    }
+    namespace persistence {
+        class OrderMapper {
+            +createOrder(order) int
+            +getOrderById(id) Order
+            +getOrderByIdAndEmail(id, email) Order
+            +getAllOrders() List~Order~
+            +updateOrderStatus(id, status)
+            +updateSalesPrice(id, salesPrice)
+            +deleteOrder(id)
+            +getOrdersByCustomerId(customerId) List~Order~
+        }
+        class OrderLineMapper {
+            +createOrderLines(orderId, lines)
+            +getOrderLines(orderId) List~OrderLine~
+        }
+        class CustomerMapper {
+            +createCustomer(customer) int
+            +getCustomerByEmail(email) Customer
+            +setPassword(customerId, password) boolean
+            +login(email, password) Customer
+        }
+        class MaterialMapper {
+            +getVariantByItemNumber(itemNumber) MaterialVariant
+        }
+        class SellerMapper {
+            +login(email, password) Seller
+        }
+        class ConnectionPool {
+            <<Singleton>>
+            -ds: HikariDataSource$
+            -ConnectionPool()
+            +getInstance(...) ConnectionPool
+            +getConnection() Connection
+        }
+    }
+    namespace entities {
+        class Order {
+            -id: int
+            -width: int
+            -length: int
+            -customer: Customer
+            -status: String
+            -createdAt: LocalDateTime
+            -salesPrice: Double
+            +getters()
+            +setSalesPrice(salesPrice)
+        }
+        class Customer {
+            -id: int
+            -name: String
+            -email: String
+            -phone: String
+            +getters()
+        }
+        class Carport {
+            -width: int
+            -length: int
+            +getters()
+        }
+        class OrderLine {
+            -variant: MaterialVariant
+            -quantity: int
+            -description: String
+            -unitPrice: double
+            +getTotalPrice() double
+            +getters()
+        }
+        class MaterialVariant {
+            -id: int
+            -name: String
+            -unit: String
+            -type: String
+            -length: Integer
+            -itemNumber: String
+            -price: double
+            +getters()
+        }
+        class Seller {
+            -id: int
+            -email: String
+            +getters()
+        }
+    }
+    namespace exceptions {
+        class DatabaseException
+        class OrderException
+        class CarportException
+    }
+%% Associationer mellem entities
+    Order --> "1" Customer : customer
+    OrderLine --> "1" MaterialVariant : variant
+%% Udvalgte afhængigheder mellem lagene (tjekket mod koden på main)
+    OrderController ..> OrderService : bruger
+    OrderController ..> OrderLineService : bruger
+    OrderController ..> CustomerMapper : bruger
+    OrderController ..> OrderMapper : bruger
+    OrderLineService ..> CarportCalculator : bruger
+    OrderLineService ..> MaterialMapper : bruger
+    OrderController ..> OrderLineMapper : bruger
+    SellerController ..> SellerMapper : bruger
+    SellerController ..> PriceCalculator : bruger
+    CustomerController ..> CustomerService : bruger
+    CarportController ..> CarportCalculator : bruger
+    OfferController ..> OrderMapper : bruger
+    CustomerMapper ..> PasswordUtil : bruger
+    SellerMapper ..> PasswordUtil : bruger
+    CustomerMapper ..> ConnectionPool : bruger
+    OrderMapper ..> ConnectionPool : bruger
+    OrderMapper ..> Order : opretter
