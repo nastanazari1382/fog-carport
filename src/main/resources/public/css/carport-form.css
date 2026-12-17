@@ -25,9 +25,6 @@
 .configurator-drawing {
     flex: 1;
     min-width: 0;
-}
-
-.configurator-drawing {
     width: 100%;
     max-width: 460px;
 }
@@ -83,12 +80,14 @@
     margin: 0;
     font-weight: 600;
 }
+
 @media (max-width: 600px) {
     .configurator,
     .form-row {
         flex-direction: column;
     }
 }
+
 .form-field input {
     padding: 12px;
     font-size: 15px;

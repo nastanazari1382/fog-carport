@@ -41,7 +41,9 @@ public class Order {
         return length;
     }
 
-    public Customer getCustomer() {return customer;}
+    public Customer getCustomer() {
+        return customer;
+    }
 
     public String getStatus() {
         return status;

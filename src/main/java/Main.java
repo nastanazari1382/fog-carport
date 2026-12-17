@@ -1,4 +1,3 @@
-
 import configuration.ThymeleafConfig;
 import controllers.*;
 import io.javalin.Javalin;

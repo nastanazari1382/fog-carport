@@ -60,15 +60,12 @@ public class OfferController {
 
             ctx.attribute("order", order);
             ctx.sessionAttribute("offerOrderId", order.getId());
-            ctx.attribute("order", order);
-            ctx.sessionAttribute("offerOrderId", order.getId());
 
             Customer customer = ctx.sessionAttribute("customer");
             if (OrderService.canSeeOrderLines(order, customer)) {
                 ctx.attribute("orderLines", OrderLineMapper.getOrderLines(order.getId(), connectionPool));
             }
 
-            ctx.render("offer.html");
             ctx.render("offer.html");
 
         } catch (NumberFormatException e) {
@@ -87,7 +84,7 @@ public class OfferController {
     }
 
     // Rejects the offer, if the order number and email match and the offer is sent
-    private void rejectOffer(Context ctx){
+    private void rejectOffer(Context ctx) {
         String email = ctx.formParam("email");
 
         try {
@@ -114,7 +111,7 @@ public class OfferController {
         }
     }
 
-    private void payOffer(Context ctx){
+    private void payOffer(Context ctx) {
         String email = ctx.formParam("email");
 
         try {
@@ -129,7 +126,7 @@ public class OfferController {
 
             Customer customer = ctx.sessionAttribute("customer");
 
-            if (customer == null){
+            if (customer == null) {
                 ctx.redirect("/customer/register");
             } else {
                 ctx.redirect("/orders/" + orderId + "/payment");
@@ -143,11 +140,11 @@ public class OfferController {
     }
 
     // Shows the payment page, if the order belongs to the logged in customer and the offer is sent
-    private void showPayment(Context ctx){
+    private void showPayment(Context ctx) {
         Customer customer = ctx.sessionAttribute("customer");
 
         // The customer must be logged in to pay
-        if (customer == null){
+        if (customer == null) {
             ctx.redirect("/customer/login");
             return;
         }
@@ -175,11 +172,11 @@ public class OfferController {
     }
 
     // sets the status to paid, if the order belongs to the logged in customer
-    private void pay(Context ctx){
+    private void pay(Context ctx) {
         Customer customer = ctx.sessionAttribute("customer");
 
         // The customer must be logged in to pay
-        if (customer == null){
+        if (customer == null) {
             ctx.redirect("/customer/login");
             return;
         }
