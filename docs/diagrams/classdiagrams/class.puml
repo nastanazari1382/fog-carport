@@ -1,0 +1,62 @@
+@startuml Klassediagram-simpel
+' Simpelt klassediagram for Fog carport (main, 15. dec 2026): kun pakker, klasser og lagene.
+' Den fulde version med metoder ligger i klassediagram.puml.
+!pragma layout smetana
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam classBackgroundColor #FFFFFF
+skinparam classBorderColor #222222
+skinparam packageBackgroundColor #F8FAF9
+skinparam packageBorderColor #1B5E41
+skinparam packageFontColor #1B5E41
+skinparam shadowing false
+hide members
+hide circle
+top to bottom direction
+
+title Klassediagram - Fog carport (forenklet)
+
+package controllers {
+  class MainController
+  class CarportController
+  class OrderController
+  class OfferController
+  class CustomerController
+  class SellerController
+}
+
+package services {
+  class CarportCalculator
+  class OrderLineService
+  class PriceCalculator
+  class OrderService
+  class CustomerService
+  class PasswordUtil
+}
+
+package persistence {
+  class OrderMapper
+  class OrderLineMapper
+  class CustomerMapper
+  class SellerMapper
+  class MaterialMapper
+  class ConnectionPool <<Singleton>>
+}
+
+package entities {
+  class Order
+  class OrderLine
+  class Customer
+  class Carport
+  class MaterialVariant
+  class Seller
+}
+
+controllers ..> services : bruger
+controllers ..> persistence : bruger
+services ..> persistence : bruger
+persistence ..> entities : opretter og returnerer
+
+Order --> "1" Customer : customer
+OrderLine --> "1" MaterialVariant : variant
+@enduml
